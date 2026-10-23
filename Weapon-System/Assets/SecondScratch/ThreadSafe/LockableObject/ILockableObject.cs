@@ -7,6 +7,7 @@ namespace SecondScratch.ThreadSafe.LockableObject
         ConditionalEvent OnReadyForLock { get; }
         
         bool TryLock();
+        void TryRelease();
         void Release();
     }
 }

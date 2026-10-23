@@ -254,6 +254,38 @@ namespace SecondScratch.ThreadSafe.Tests
             foreach (var player in players)
                 Assert.AreEqual(Value * RepeatCount, player.Health);
         }
+        
+        [Test]
+        public async Task Command_LockAggregator_Test()
+        {
+            var players = new PlayerAggregator[PlayerCount];
+            for (var i = 0; i < PlayerCount; i++)
+                players[i] = PlayerAggregator.Create();
+
+            await using var scheduler = new ChannelCommandScheduler();
+            scheduler.RunConsumers();
+
+            ValueTask? lastTask = null;
+            foreach (var player in players)
+            {
+                for (var j = 0; j < RepeatCount; j++)
+                {
+                    var command = player.CreateIncreaseHealthCommand(Value);
+                    lastTask = scheduler.ScheduleCommand(command);
+                }
+            }
+
+            if (lastTask != null)
+                await lastTask.Value;
+
+            Assert.AreEqual(0, scheduler.GetTotalPendingCommands());
+
+            foreach (var player in players)
+            {
+                Assert.AreEqual(Value * RepeatCount, player.Player1.Health);
+                Assert.AreEqual(Value * RepeatCount, player.Player2.Health);
+            }
+        }
 
         [Test]
         [Performance]
@@ -502,6 +534,54 @@ namespace SecondScratch.ThreadSafe.Tests
 
                 foreach (var player in players)
                     Assert.AreEqual(Value * RepeatCount, player.Health);
+                
+                await scheduler.KillConsumersAsync();
+            }
+        }
+        
+        [Test]
+        [Performance]
+        public async Task Command_LockAggregator_PerformanceTest()
+        {
+            await using var scheduler = new ChannelCommandScheduler();
+
+            for (var warmup = 0; warmup < WarmupCount + 1; warmup++)
+            {
+                var players = new PlayerAggregator[PlayerCount];
+                for (var i = 0; i < PlayerCount; i++)
+                    players[i] = PlayerAggregator.Create();
+
+                ValueTask? lastTask = null;
+                using (Measure.Scope(ScheduleCommandsScope))
+                {
+                    for (var i = 0; i < players.Length; i++)
+                    {
+                        var player = players[i];
+                        for (var j = 0; j < RepeatCount; j++)
+                        {
+                            var command = player.CreateIncreaseHealthCommand(Value);
+                            if (i + 1 == players.Length && j + 1 == RepeatCount)
+                                lastTask = scheduler.ScheduleCommand(command);
+                            else
+                                scheduler.SendCommand(command);
+                        }
+                    }
+                }
+
+                using (Measure.Scope(ExecuteCommandsScope))
+                {
+                    scheduler.RunConsumers();
+                    if (lastTask != null)
+                        await lastTask.Value;
+                }
+
+                Assert.AreEqual(0, scheduler.GetTotalPendingCommands());
+
+                foreach (var player in players)
+                {
+                    Assert.AreEqual(Value * RepeatCount, player.Player1.Health);
+                    Assert.AreEqual(Value * RepeatCount, player.Player2.Health);
+                }
                 
                 await scheduler.KillConsumersAsync();
             }

@@ -17,6 +17,15 @@ namespace SecondScratch.ThreadSafe.LockableObject
             return Monitor.TryEnter(this);
         }
 
+        public void TryRelease()
+        {
+            if (!Monitor.IsEntered(this))
+                return;
+            
+            Monitor.Exit(this);
+            OnReadyForLock.Invoke();
+        }
+
         public void Release()
         {
             Monitor.Exit(this);
