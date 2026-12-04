@@ -1,0 +1,10 @@
+{
+  "name": "com.nert.simulation",
+  "version": "0.1.0",
+  "displayName": "Nert Simulation",
+  "description": "Single-threaded deterministic simulation: world, entities, components and the operation pipeline with locks and rollback.",
+  "unity": "7000.0",
+  "dependencies": {
+    "com.nert.foundation": "0.1.0"
+  }
+}

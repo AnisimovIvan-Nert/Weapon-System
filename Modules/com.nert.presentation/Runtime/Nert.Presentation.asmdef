@@ -1,0 +1,7 @@
+{
+  "name": "Nert.Presentation",
+  "rootNamespace": "Nert.Presentation",
+  "references": ["Nert.Foundation"],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

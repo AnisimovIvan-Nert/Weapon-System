@@ -1,0 +1,7 @@
+{
+  "name": "Nert.Unity",
+  "rootNamespace": "Nert.Unity",
+  "references": ["Nert.Foundation", "Nert.Simulation", "Nert.Presentation"],
+  "noEngineReferences": false,
+  "autoReferenced": true
+}

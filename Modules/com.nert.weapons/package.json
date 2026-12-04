@@ -1,0 +1,11 @@
+{
+  "name": "com.nert.weapons",
+  "version": "0.1.0",
+  "displayName": "Nert Weapons",
+  "description": "Weapon domain: components, operations, events and presentation aspects.",
+  "unity": "7000.0",
+  "dependencies": {
+    "com.nert.simulation": "0.1.0",
+    "com.nert.presentation": "0.1.0"
+  }
+}

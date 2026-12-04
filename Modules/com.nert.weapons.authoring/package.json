@@ -1,0 +1,10 @@
+{
+  "name": "com.nert.weapons.authoring",
+  "version": "0.1.0",
+  "displayName": "Nert Weapons Authoring",
+  "description": "ScriptableObject assets for weapon content: firearms, magazines, mods and loadouts that bake into weapon definitions.",
+  "unity": "7000.0",
+  "dependencies": {
+    "com.nert.weapons": "0.1.0"
+  }
+}

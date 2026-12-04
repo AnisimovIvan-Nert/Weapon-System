@@ -1,0 +1,12 @@
+{
+  "name": "com.nert.weapons.sandbox",
+  "version": "0.1.0",
+  "displayName": "Nert Weapons Sandbox",
+  "description": "Sandbox-only content and examples for the weapon modules: data, scenes and UI Toolkit windows.",
+  "unity": "7000.0",
+  "dependencies": {
+    "com.nert.weapons": "0.1.0",
+    "com.nert.weapons.authoring": "0.1.0",
+    "com.nert.unity": "0.1.0"
+  }
+}

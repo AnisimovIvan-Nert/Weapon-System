@@ -1,0 +1,8 @@
+{
+  "name": "com.nert.foundation",
+  "version": "0.1.0",
+  "displayName": "Nert Foundation",
+  "description": "Contract between simulation and presentation: subject identifiers, revisions, events and the event queue.",
+  "unity": "7000.0",
+  "dependencies": {}
+}

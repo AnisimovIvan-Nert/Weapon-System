@@ -1,0 +1,128 @@
+@import url("unity-theme://default");
+
+.sandbox {
+    flex-grow: 1;
+    padding: 16px;
+    background-color: rgb(24, 26, 30);
+}
+
+.sandbox__controls {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.sandbox__controls > .unity-button {
+    min-width: 96px;
+    height: 32px;
+    font-size: 16px;
+}
+
+.sandbox__controls > .unity-toggle {
+    margin-right: 16px;
+}
+
+.sandbox__controls > .unity-toggle > .unity-label {
+    min-width: 0;
+    margin-right: 6px;
+}
+
+.sandbox__controls .unity-label {
+    color: rgb(220, 222, 228);
+}
+
+.sandbox__controls .sandbox__models {
+    margin-left: auto;
+    color: rgb(150, 156, 170);
+}
+
+.sandbox__controls .sandbox__session {
+    margin-left: 12px;
+    font-size: 15px;
+}
+
+.sandbox__windows {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.sandbox__slot {
+    margin-right: 12px;
+    margin-bottom: 12px;
+}
+
+.nert-window {
+    width: 260px;
+    padding: 10px;
+    background-color: rgb(40, 43, 50);
+    border-width: 1px;
+    border-color: rgb(70, 75, 85);
+    border-radius: 6px;
+}
+
+.nert-window .unity-label {
+    color: rgb(225, 228, 235);
+}
+
+.nert-window .nert-window__title {
+    margin-bottom: 8px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(150, 160, 180);
+}
+
+.nert-window .hud__rounds {
+    font-size: 48px;
+    -unity-text-align: middle-center;
+}
+
+.nert-window .hud__status {
+    height: 20px;
+    -unity-text-align: middle-center;
+    color: rgb(255, 200, 80);
+}
+
+.nert-window .inventory__summary {
+    margin-bottom: 6px;
+    color: rgb(150, 156, 170);
+}
+
+.nert-window .hud__status--refusal {
+    color: rgb(240, 110, 100);
+}
+
+.inventory__slot {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.inventory__bar {
+    width: 140px;
+    height: 16px;
+    margin-right: 10px;
+    border-radius: 3px;
+    background-color: rgb(60, 64, 72);
+    overflow: hidden;
+}
+
+.inventory__fill {
+    height: 100%;
+    background-color: rgb(80, 180, 100);
+}
+
+.nert-window .mods__slot,
+.nert-window .stats__line {
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.effects__list {
+    height: 200px;
+}
+
+.nert-window .effects__entry {
+    font-size: 13px;
+    color: rgb(210, 212, 218);
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Nert.Weapons.Authoring",
+  "rootNamespace": "Nert.Weapons.Authoring",
+  "references": ["Nert.Foundation", "Nert.Simulation", "Nert.Weapons"],
+  "noEngineReferences": false,
+  "autoReferenced": true
+}

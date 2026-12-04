@@ -1,0 +1,7 @@
+{
+  "name": "Nert.Weapons",
+  "rootNamespace": "Nert.Weapons",
+  "references": ["Nert.Foundation", "Nert.Simulation", "Nert.Presentation"],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

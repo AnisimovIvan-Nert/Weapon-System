@@ -1,0 +1,21 @@
+{
+  "name": "Nert.Simulation.Tests",
+  "rootNamespace": "Nert.Simulation.Tests",
+  "references": [
+    "Nert.Foundation",
+    "Nert.Simulation",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "autoReferenced": false
+}

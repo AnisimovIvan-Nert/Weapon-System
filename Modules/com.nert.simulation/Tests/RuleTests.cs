@@ -1,0 +1,132 @@
+using System;
+using Nert.Foundation;
+using NUnit.Framework;
+
+namespace Nert.Simulation.Tests;
+
+public sealed class RuleTests
+{
+    [Test]
+    public void Rule_RejectsBeforeValidate()
+    {
+        var world = new World(new EventQueue());
+        world.AddRule(new FrozenRule());
+        var subject = world.Create();
+        Freeze(world, subject);
+
+        var damage = new DamageOperation(subject, 1);
+        var verdict = world.Execute(ref damage);
+
+        Assert.AreEqual(Verdict.Reject(subject, TestReasons.Frozen), verdict);
+    }
+
+    [Test]
+    public void Rules_StopAtFirstRejection()
+    {
+        var world = new World(new EventQueue());
+        var frozenRule = new FrozenRule();
+        var counting = new CountingValidation();
+        world.AddRule(frozenRule);
+        world.AddRule(counting);
+        var subject = OperationTests.Spawn(world, 10);
+        Freeze(world, subject);
+
+        var damage = new DamageOperation(subject, 1);
+        world.Execute(ref damage);
+
+        Assert.AreEqual(1, frozenRule.Checks);
+        Assert.AreEqual(0, counting.Checks);
+    }
+
+    [Test]
+    public void Execute_Rejected_DoesNotEnqueueEvent()
+    {
+        var queue = new EventQueue();
+        var world = new World(queue);
+        world.AddRule(new FrozenRule());
+        var subject = OperationTests.Spawn(world, 10);
+        Freeze(world, subject);
+        var committed = queue.CommittedCount;
+
+        var damage = new DamageOperation(subject, 1);
+        world.Execute(ref damage);
+
+        Assert.AreEqual(committed, queue.CommittedCount);
+        Assert.AreEqual(0, queue.StagedCount);
+    }
+
+    [Test]
+    public void Schedule_Rejected_EnqueuesEventAndKeepsState()
+    {
+        var queue = new EventQueue();
+        var world = new World(queue);
+        world.AddRule(new FrozenRule());
+        var subject = OperationTests.Spawn(world, 10);
+        Freeze(world, subject);
+        queue.Dispatch(new CountingSink());
+
+        world.Schedule(new DamageOperation(subject, 4));
+        world.Step();
+        var sink = new RejectionSink();
+        queue.Dispatch(sink);
+        var health = world.Components<Health>().Read(subject);
+
+        Assert.AreEqual(new[] { new OperationRejectedEvent(subject, TestReasons.Frozen) }, sink.Rejections);
+        Assert.AreEqual(10, health.Value);
+    }
+
+    [Test]
+    public void Nested_Rejection_RollsBackOuterOperation()
+    {
+        var queue = new EventQueue();
+        var world = new World(queue);
+        world.AddRule(new FrozenRule());
+        var first = OperationTests.Spawn(world, 10);
+        var second = OperationTests.Spawn(world, 10);
+        Freeze(world, second);
+        var revision = queue.Revision;
+
+        var chain = new ChainDamageOperation(first, second, 3);
+        var verdict = world.Execute(ref chain);
+        var health = world.Components<Health>().Read(first);
+
+        Assert.AreEqual(Verdict.ExecutionFailed, verdict);
+        Assert.AreEqual(10, health.Value);
+        Assert.AreEqual(revision, queue.Revision);
+    }
+
+    [Test]
+    public void Schedule_RejectedAfterWarmUp_DoesNotAllocate()
+    {
+        var queue = new EventQueue();
+        var world = new World(queue);
+        world.AddRule(new FrozenRule());
+        var subject = OperationTests.Spawn(world, 10);
+        Freeze(world, subject);
+        var sink = new CountingSink();
+        Reject(world, subject, sink, 8);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        Reject(world, subject, sink, 1000);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.AreEqual(0L, allocated);
+        Assert.Greater(sink.Count, 1000);
+    }
+
+    private static void Freeze(World world, SubjectId subject)
+    {
+        var freeze = new FreezeOperation(subject);
+        world.Execute(ref freeze);
+    }
+
+    private static void Reject(World world, SubjectId subject, CountingSink sink, int steps)
+    {
+        for (var i = 0; i < steps; i++)
+        {
+            world.Schedule(new DamageOperation(subject, 1));
+            world.Step();
+            world.Events.Dispatch(sink);
+        }
+    }
+}

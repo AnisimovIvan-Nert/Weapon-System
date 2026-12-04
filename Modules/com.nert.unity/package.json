@@ -1,0 +1,12 @@
+{
+  "name": "com.nert.unity",
+  "version": "0.1.0",
+  "displayName": "Nert Unity",
+  "description": "Unity bridge: drives the simulation tick, feeds committed events to the model registry, base UI Toolkit window.",
+  "unity": "7000.0",
+  "dependencies": {
+    "com.nert.simulation": "0.1.0",
+    "com.nert.presentation": "0.1.0",
+    "com.unity.modules.uielements": "1.0.0"
+  }
+}

@@ -1,0 +1,43 @@
+using System;
+
+namespace Nert.Foundation;
+
+internal interface IEventBuffer
+{
+    void Dispatch(int index, Revision revision, IEventSink sink);
+    void TruncateTo(int count);
+}
+
+internal sealed class EventBuffer<T> : IEventBuffer
+    where T : struct, ISubjectEvent
+{
+    private const int InitialCapacity = 4;
+
+    private T[] _items = new T[InitialCapacity];
+    private int _count;
+
+    public int Add(in T item)
+    {
+        if (_count == _items.Length)
+        {
+            Array.Resize(ref _items, _items.Length * 2);
+        }
+
+        _items[_count] = item;
+        return _count++;
+    }
+
+    public void Dispatch(int index, Revision revision, IEventSink sink) =>
+        sink.Receive(revision, in _items[index]);
+
+    public void TruncateTo(int count)
+    {
+        if (count >= _count)
+        {
+            return;
+        }
+
+        Array.Clear(_items, count, _count - count);
+        _count = count;
+    }
+}
