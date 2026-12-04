@@ -28,8 +28,8 @@ internal struct SpawnOperation(int health) : IOperation
 {
     public SubjectId Subject { get; private set; }
 
-    public Verdict Validate(World world) =>
-        health > 0 ? Verdict.Accept : Verdict.Reject(default, TestReasons.InvalidHealth);
+    public Verdict Validate(World world)
+        => health > 0 ? Verdict.Accept : Verdict.Reject(default, TestReasons.InvalidHealth);
 
     public bool Execute(World world)
     {
@@ -45,8 +45,8 @@ internal readonly struct DamageOperation(SubjectId target, int amount, Outcome o
     public SubjectId Target => target;
     public int Amount => amount;
 
-    public Verdict Validate(World world) =>
-        world.Components<Health>().Has(target) ? Verdict.Accept : Verdict.Reject(target, TestReasons.NoHealth);
+    public Verdict Validate(World world)
+        => world.Components<Health>().Has(target) ? Verdict.Accept : Verdict.Reject(target, TestReasons.NoHealth);
 
     public bool Execute(World world)
     {
@@ -89,8 +89,8 @@ internal readonly struct ReshapeOperation(SubjectId written, SubjectId removed, 
 
 internal readonly struct DoubleDamageOperation(SubjectId target, int amount, Outcome secondOutcome) : IOperation
 {
-    public Verdict Validate(World world) =>
-        world.Components<Health>().Has(target) ? Verdict.Accept : Verdict.Reject(target, TestReasons.NoHealth);
+    public Verdict Validate(World world)
+        => world.Components<Health>().Has(target) ? Verdict.Accept : Verdict.Reject(target, TestReasons.NoHealth);
 
     public bool Execute(World world)
     {

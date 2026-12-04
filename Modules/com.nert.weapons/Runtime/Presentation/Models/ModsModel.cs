@@ -3,10 +3,10 @@ using Nert.Presentation;
 
 namespace Nert.Weapons;
 
-public sealed class ModsModel :
-    Model<ModsSnapshot>,
-    IEventHandler<ModAttachedEvent>,
-    IEventHandler<ModDetachedEvent>
+public sealed class ModsModel
+    : Model<ModsSnapshot>
+    , IEventHandler<ModAttachedEvent>
+    , IEventHandler<ModDetachedEvent>
 {
     public const int SlotCount = (int)ModSlot.Magwell + 1;
 

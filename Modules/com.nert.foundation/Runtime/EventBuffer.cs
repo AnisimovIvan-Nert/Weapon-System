@@ -27,8 +27,8 @@ internal sealed class EventBuffer<T> : IEventBuffer
         return _count++;
     }
 
-    public void Dispatch(int index, Revision revision, IEventSink sink) =>
-        sink.Receive(revision, in _items[index]);
+    public void Dispatch(int index, Revision revision, IEventSink sink)
+        => sink.Receive(revision, in _items[index]);
 
     public void TruncateTo(int count)
     {

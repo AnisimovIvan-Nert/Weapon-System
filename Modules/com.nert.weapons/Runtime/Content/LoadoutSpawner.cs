@@ -119,8 +119,8 @@ internal static class LoadoutSpawner
         }
     }
 
-    private static string DescribeContent(WeaponCatalog catalog, ContentId content) =>
-        catalog.Contains(content) ? catalog.NameOf(content) : $"unknown content {content.Value:X16}";
+    private static string DescribeContent(WeaponCatalog catalog, ContentId content)
+        => catalog.Contains(content) ? catalog.NameOf(content) : $"unknown content {content.Value:X16}";
 
     private static InvalidOperationException Invalid(string problem) => new($"Loadout {problem}");
 }

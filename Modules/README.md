@@ -18,8 +18,20 @@
 - `simulation` и `presentation` не знают друг о друге: их связывают только события из `foundation`.
 - Пространство имён объявляется на уровне файла: `namespace Nert.Foundation;`, а не блоком `{ }`.
 - Класс, не предназначенный для наследования, объявляется `sealed`, включая тестовые классы. Базовые классы объявляются `abstract`.
+- Если базовый тип и интерфейсы не помещаются в строку объявления, каждый пишется на своей строке с отступом, `:` и `,` стоят в начале строки:
+  ```csharp
+  public sealed class StatsAspect(SubjectId weapon, StatsSnapshot initial)
+      : Model<StatsSnapshot>(weapon, initial)
+      , IEventHandler<StatsChangedEvent>
+  ```
+- Член с телом-выражением, который не помещается в строку, переносит `=>` в начало следующей строки:
+  ```csharp
+  public void Handle(Revision revision, in StatsChangedEvent @event)
+      => Current = new StatsSnapshot(@event.ReloadTicks, @event.Suppressed);
+  ```
 - Конструктор пишется как primary constructor, если ему не нужен другой уровень доступа, чем у типа, и тело кроме присваиваний.
 - Результат вызова метода сначала сохраняется в переменную, а не передаётся аргументом в другой вызов или конструктор: `var model = Create(type, subject); var entry = new Entry(model);`.
+- Код пакета раскладывается по папкам фич, а модели и снимки для UI лежат отдельно в `Presentation/Models/` и `Presentation/Snapshots/`. В `com.nert.weapons`: `Content/`, `Firearm/`, `Magazines/`, `Inventory/`, `Mods/`, `Rules/`, `Input/`, `Presentation/`; фасад `Firearms` и `IWeaponReader` — в корне `Runtime/`. Внутри фичи операции лежат в `Operations/`, события — в `Events/`, а компоненты, системы и правила — в корне фичи. Папки служат только навигацией: пространство имён у всего пакета одно (`Nert.Weapons`).
 - Вложенный тип выносится в отдельный файл частичного класса `Внешний.Вложенный.cs`: `EventQueue.Entry.cs`, `Model.Watcher.cs`.
 - События называются в прошедшем времени с суффиксом `Event`, объявляются как `readonly record struct` и реализуют `ISubjectEvent`: `SubjectCreatedEvent`, `ShotFiredEvent`.
 - Состояние симуляции меняется только внутри операции. `World.Execute` проверяет `Validate`, затем выполняет `Execute`; отказ или исключение откатывают компоненты, субъектов и события до точного прежнего состояния. Читают компоненты через `Read`, меняют через `Write`, `Add`, `Remove`.

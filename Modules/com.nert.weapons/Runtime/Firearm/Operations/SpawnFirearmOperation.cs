@@ -7,8 +7,8 @@ public struct SpawnFirearmOperation(int reloadTicks, SubjectId inventory) : IOpe
 {
     public SubjectId Weapon { get; private set; }
 
-    public Verdict Validate(World world) =>
-        Refusals.Require(reloadTicks >= 0 && world.Components<Inventory>().Has(inventory), default, WeaponRefusal.InvalidArgument);
+    public Verdict Validate(World world)
+        => Refusals.Require(reloadTicks >= 0 && world.Components<Inventory>().Has(inventory), default, WeaponRefusal.InvalidArgument);
 
     public bool Execute(World world)
     {

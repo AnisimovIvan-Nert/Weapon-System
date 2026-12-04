@@ -7,8 +7,8 @@ public readonly struct FinishReloadOperation(SubjectId weapon) : IOperation, IWe
 {
     public SubjectId Weapon => weapon;
 
-    public Verdict Validate(World world) =>
-        Refusals.Require(world.Components<Reloading>().Has(weapon), weapon, WeaponRefusal.NotReloading);
+    public Verdict Validate(World world)
+        => Refusals.Require(world.Components<Reloading>().Has(weapon), weapon, WeaponRefusal.NotReloading);
 
     public bool Execute(World world)
     {

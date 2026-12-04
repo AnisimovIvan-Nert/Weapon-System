@@ -7,8 +7,8 @@ public struct SpawnMagazineOperation(int capacity, int rounds) : IOperation
 {
     public SubjectId Magazine { get; private set; }
 
-    public Verdict Validate(World world) =>
-        Refusals.Require(capacity > 0 && rounds >= 0 && rounds <= capacity, default, WeaponRefusal.InvalidArgument);
+    public Verdict Validate(World world)
+        => Refusals.Require(capacity > 0 && rounds >= 0 && rounds <= capacity, default, WeaponRefusal.InvalidArgument);
 
     public bool Execute(World world)
     {

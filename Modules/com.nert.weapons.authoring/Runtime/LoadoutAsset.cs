@@ -64,6 +64,6 @@ public sealed partial class LoadoutAsset : ScriptableObject
     }
 
     private T Require<T>(T asset, string role)
-        where T : ContentAsset =>
-        asset != null ? asset : throw new InvalidOperationException($"Loadout {name} has an empty {role} reference");
+        where T : ContentAsset
+        => asset != null ? asset : throw new InvalidOperationException($"Loadout {name} has an empty {role} reference");
 }

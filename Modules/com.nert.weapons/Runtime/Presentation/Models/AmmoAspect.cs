@@ -3,12 +3,12 @@ using Nert.Presentation;
 
 namespace Nert.Weapons;
 
-public sealed class AmmoAspect :
-    Model<AmmoSnapshot>,
-    IEventHandler<MagazineInsertedEvent>,
-    IEventHandler<MagazineEjectedEvent>,
-    IEventHandler<ReloadStartedEvent>,
-    IEventHandler<ReloadFinishedEvent>
+public sealed class AmmoAspect
+    : Model<AmmoSnapshot>
+    , IEventHandler<MagazineInsertedEvent>
+    , IEventHandler<MagazineEjectedEvent>
+    , IEventHandler<ReloadStartedEvent>
+    , IEventHandler<ReloadFinishedEvent>
 {
     private readonly ModelRegistry _registry;
     private Model.Handle<MagazineModel> _magazineHandle;

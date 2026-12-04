@@ -7,8 +7,8 @@ public readonly struct FireOperation(SubjectId weapon) : IOperation, IWeaponActi
 {
     public SubjectId Weapon => weapon;
 
-    public Verdict Validate(World world) =>
-        Refusals.Require(world.Components<Firearm>().Has(weapon), weapon, WeaponRefusal.NotFirearm);
+    public Verdict Validate(World world)
+        => Refusals.Require(world.Components<Firearm>().Has(weapon), weapon, WeaponRefusal.NotFirearm);
 
     public bool Execute(World world)
     {

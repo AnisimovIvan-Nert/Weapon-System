@@ -3,10 +3,10 @@ using Nert.Presentation;
 
 namespace Nert.Weapons;
 
-public sealed class InventoryModel :
-    Model<InventorySnapshot>,
-    IEventHandler<ItemStoredEvent>,
-    IEventHandler<ItemTakenEvent>
+public sealed class InventoryModel
+    : Model<InventorySnapshot>
+    , IEventHandler<ItemStoredEvent>
+    , IEventHandler<ItemTakenEvent>
 {
     private readonly ModelRegistry _registry;
     private readonly Model.Handle<MagazineModel>[] _magazineHandles;

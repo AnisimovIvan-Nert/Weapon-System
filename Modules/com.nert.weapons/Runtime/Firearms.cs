@@ -89,8 +89,8 @@ public sealed class Firearms(World world) : IWeaponReader
         return new AmmoSnapshot(loaded.Rounds, loaded.Capacity, reloading);
     }
 
-    public SubjectId ReadInserted(SubjectId weapon) =>
-        _inserted.Has(weapon) ? _inserted.Read(weapon).Magazine : default;
+    public SubjectId ReadInserted(SubjectId weapon)
+        => _inserted.Has(weapon) ? _inserted.Read(weapon).Magazine : default;
 
     public bool IsReloading(SubjectId weapon) => _reloading.Has(weapon);
 

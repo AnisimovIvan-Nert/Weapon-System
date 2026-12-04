@@ -5,8 +5,8 @@ namespace Nert.Weapons;
 
 public readonly struct TakeItemOperation(SubjectId item) : IOperation
 {
-    public Verdict Validate(World world) =>
-        Refusals.Require(world.Components<StoredIn>().Has(item), item, WeaponRefusal.ItemUnavailable);
+    public Verdict Validate(World world)
+        => Refusals.Require(world.Components<StoredIn>().Has(item), item, WeaponRefusal.ItemUnavailable);
 
     public bool Execute(World world)
     {

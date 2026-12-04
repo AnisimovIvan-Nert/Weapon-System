@@ -11,20 +11,20 @@ internal readonly record struct ReloadFinishedEvent(SubjectId Target, int Rounds
 
 internal readonly record struct AmmoSnapshot(int Rounds, bool Reloading);
 
-internal sealed class AmmoAspect(SubjectId subject, AmmoSnapshot initial) :
-    Model<AmmoSnapshot>(subject, initial),
-    IEventHandler<ShotFiredEvent>,
-    IEventHandler<ReloadStartedEvent>,
-    IEventHandler<ReloadFinishedEvent>
+internal sealed class AmmoAspect(SubjectId subject, AmmoSnapshot initial)
+    : Model<AmmoSnapshot>(subject, initial)
+    , IEventHandler<ShotFiredEvent>
+    , IEventHandler<ReloadStartedEvent>
+    , IEventHandler<ReloadFinishedEvent>
 {
-    public void Handle(Revision revision, in ShotFiredEvent @event) =>
-        Current = Current with { Rounds = @event.AmmoLeft };
+    public void Handle(Revision revision, in ShotFiredEvent @event)
+        => Current = Current with { Rounds = @event.AmmoLeft };
 
-    public void Handle(Revision revision, in ReloadStartedEvent @event) =>
-        Current = Current with { Reloading = true };
+    public void Handle(Revision revision, in ReloadStartedEvent @event)
+        => Current = Current with { Reloading = true };
 
-    public void Handle(Revision revision, in ReloadFinishedEvent @event) =>
-        Current = new AmmoSnapshot(@event.Rounds, false);
+    public void Handle(Revision revision, in ReloadFinishedEvent @event)
+        => Current = new AmmoSnapshot(@event.Rounds, false);
 }
 
 internal sealed class ShotCounterAspect(SubjectId subject) : Model<int>(subject, 0), IEventHandler<ShotFiredEvent>
