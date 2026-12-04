@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Nert.Weapons.Sandbox;
 
-public sealed class AmmoHudWindow : ModelWindow<AmmoAspect>
+public sealed class AmmoHudWindow : AspectWindow<IAmmoAspect>
 {
     private const long RefusalMilliseconds = 1000;
 
@@ -26,11 +26,11 @@ public sealed class AmmoHudWindow : ModelWindow<AmmoAspect>
         _clearRefusal.Pause();
     }
 
-    protected override void Bind(AmmoAspect model)
+    protected override void Bind(IAmmoAspect model)
     {
-        var rounds = model.Observe(ammo => (ammo.Rounds, ammo.Capacity), ShowRounds);
+        var rounds = model.Observe(aspect => (aspect.Ammo.Rounds, aspect.Ammo.Capacity), ShowRounds);
         Track(rounds);
-        var status = model.Observe(ammo => ammo.Reloading, ShowReloading);
+        var status = model.Observe(aspect => aspect.Ammo.Reloading, ShowReloading);
         Track(status);
         var refusals = model.On<OperationRejectedEvent>(ShowRefusal);
         Track(refusals);

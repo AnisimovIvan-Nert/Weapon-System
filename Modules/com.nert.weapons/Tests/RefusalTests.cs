@@ -94,7 +94,7 @@ public sealed class RefusalTests
     {
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
-        using var ammoHandle = fixture.Models.Acquire<AmmoAspect>(pistol);
+        using var ammoHandle = fixture.Models.Acquire<IAmmoAspect>(pistol);
         var log = new List<WeaponRefusal>();
         using var refusals = ammoHandle.Model.On<OperationRejectedEvent>(rejected =>
         {

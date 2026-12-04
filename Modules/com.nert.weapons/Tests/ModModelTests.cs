@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Nert.Presentation;
 using NUnit.Framework;
 
 namespace Nert.Weapons.Tests;
@@ -14,21 +15,21 @@ public sealed class ModModelTests
         var compensator = fixture.AddMod(TestContent.Compensator);
         fixture.Firearms.Attach(pistol, suppressor);
         fixture.Step();
-        using var modsHandle = fixture.Models.Acquire<ModsModel>(pistol);
-        using var statsHandle = fixture.Models.Acquire<StatsAspect>(pistol);
-        using var inventoryHandle = fixture.Models.Acquire<InventoryModel>(fixture.Inventory);
+        using var modsHandle = fixture.Models.Acquire<IModsAspect>(pistol);
+        using var statsHandle = fixture.Models.Acquire<IStatsAspect>(pistol);
+        using var inventoryHandle = fixture.Models.Acquire<IInventoryAspect>(fixture.Inventory);
         var log = new List<string>();
-        using var quiet = statsHandle.Model.Observe(stats => stats.Suppressed, value => log.Add($"quiet {value}"));
+        using var quiet = statsHandle.Model.Observe(weapon => weapon.Stats.Suppressed, value => log.Add($"quiet {value}"));
 
         fixture.Firearms.Attach(pistol, compensator);
         fixture.Step();
         fixture.Models.Update();
-        var mounted = modsHandle.Model.TryReadSlot(ModSlot.Muzzle, out var muzzle);
-        var stored = inventoryHandle.Model.TryReadSlot(0, out var item);
+        var mounted = modsHandle.Model.TryReadMod(ModSlot.Muzzle, out var muzzle);
+        var stored = inventoryHandle.Model.TryReadItem(0, out var item);
 
         Assert.IsTrue(mounted);
         Assert.AreEqual(new ModSnapshot(TestContent.Compensator.Id, ModSlot.Muzzle), muzzle);
-        Assert.AreEqual(new ModsSnapshot(1, 2), modsHandle.Model.Current);
+        Assert.AreEqual(new ModsSnapshot(1, 2), modsHandle.Model.Mods);
         Assert.IsTrue(stored);
         Assert.AreEqual(new SlotSnapshot(ItemKind.Mod, default, new ModSnapshot(TestContent.Suppressor.Id, ModSlot.Muzzle)), item);
         Assert.AreEqual(new[] { "quiet True", "quiet False" }, log);
@@ -40,9 +41,9 @@ public sealed class ModModelTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
         var funnel = fixture.AddMod(TestContent.Funnel);
-        using var statsHandle = fixture.Models.Acquire<StatsAspect>(pistol);
+        using var statsHandle = fixture.Models.Acquire<IStatsAspect>(pistol);
         var log = new List<int>();
-        using var ticks = statsHandle.Model.Observe(stats => stats.ReloadTicks, log.Add);
+        using var ticks = statsHandle.Model.Observe(weapon => weapon.Stats.ReloadTicks, log.Add);
 
         fixture.Firearms.Attach(pistol, funnel);
         fixture.Step();
@@ -55,7 +56,7 @@ public sealed class ModModelTests
     }
 
     [Test]
-    public void Dispose_ReleasesModModels()
+    public void Dispose_ReleasesItemModels()
     {
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol(7, 0);
@@ -64,14 +65,14 @@ public sealed class ModModelTests
         fixture.Firearms.Attach(pistol, suppressor);
         fixture.Step();
 
-        var modsHandle = fixture.Models.Acquire<ModsModel>(pistol);
-        var inventoryHandle = fixture.Models.Acquire<InventoryModel>(fixture.Inventory);
+        var modsHandle = fixture.Models.Acquire<IModsAspect>(pistol);
+        var inventoryHandle = fixture.Models.Acquire<IInventoryAspect>(fixture.Inventory);
         var acquired = fixture.Models.Count;
         modsHandle.Dispose();
         inventoryHandle.Dispose();
         var released = fixture.Models.Count;
 
-        Assert.AreEqual(4, acquired);
+        Assert.AreEqual(5, acquired);
         Assert.AreEqual(0, released);
     }
 }

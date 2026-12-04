@@ -7,30 +7,47 @@ internal readonly record struct ValueAddedEvent(SubjectId Target, int Delta) : I
 
 internal readonly record struct LinkChangedEvent(SubjectId Target, SubjectId Child) : ISubjectEvent;
 
-internal sealed class ValueModel(SubjectId subject, int initial) : Model<int>(subject, initial), IEventHandler<ValueAddedEvent>
+internal interface IValueAspect : IAspect
 {
-    public void Handle(Revision revision, in ValueAddedEvent @event) => Current += @event.Delta;
+    int Value { get; }
 }
 
-internal sealed class LinkModel : Model<int>, IEventHandler<LinkChangedEvent>
+internal sealed class ValueModel(SubjectId subject, int initial)
+    : Model(subject)
+    , IValueAspect
+    , IEventHandler<ValueAddedEvent>
+{
+    private int _value = initial;
+
+    public int Value => _value;
+
+    public void Handle(Revision revision, in ValueAddedEvent @event) => Set(ref _value, _value + @event.Delta);
+}
+
+internal sealed class LinkModel
+    : Model
+    , IValueAspect
+    , IEventHandler<LinkChangedEvent>
 {
     private readonly ModelRegistry _registry;
-    private Model.Handle<ValueModel> _child;
+    private Model.Handle<IValueAspect> _child;
     private int _childVersion;
+    private int _value;
 
-    public LinkModel(SubjectId holder, SubjectId child, ModelRegistry registry) : base(holder, 0)
+    public LinkModel(SubjectId holder, SubjectId child, ModelRegistry registry) : base(holder)
     {
         _registry = registry;
-        _child = registry.Acquire<ValueModel>(child);
+        _child = registry.Acquire<IValueAspect>(child);
         _childVersion = _child.Model.Version;
-        Current = _child.Model.Current;
+        _value = _child.Model.Value;
     }
 
+    public int Value => _value;
     public SubjectId Child => _child.Model.Subject;
 
     public void Handle(Revision revision, in LinkChangedEvent @event)
     {
-        var next = _registry.Acquire<ValueModel>(@event.Child);
+        var next = _registry.Acquire<IValueAspect>(@event.Child);
         _child.Dispose();
         _child = next;
         _childVersion = -1;
@@ -45,7 +62,7 @@ internal sealed class LinkModel : Model<int>, IEventHandler<LinkChangedEvent>
         }
 
         _childVersion = child.Version;
-        Current = child.Current;
+        Set(ref _value, child.Value);
     }
 
     protected override void OnReleased()
@@ -80,8 +97,8 @@ internal sealed class FakeLinks
     public ModelRegistry CreateRegistry()
     {
         var registry = new ModelRegistry(Queue);
-        registry.Register(subject => new ValueModel(subject, _values[subject]));
-        registry.Register(holder => new LinkModel(holder, _links[holder], registry));
+        registry.Register(_values.ContainsKey, subject => new ValueModel(subject, _values[subject]));
+        registry.Register(_links.ContainsKey, holder => new LinkModel(holder, _links[holder], registry));
         return registry;
     }
 }

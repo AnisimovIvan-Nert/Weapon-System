@@ -6,8 +6,8 @@ using UnityEngine.UIElements;
 
 namespace Nert.Unity;
 
-public abstract class ModelWindow<TModel> : VisualElement
-    where TModel : Model
+public abstract class AspectWindow<TAspect> : VisualElement
+    where TAspect : class, IAspect
 {
     public const string UssClassName = "nert-window";
     public const string TitleUssClassName = UssClassName + "__title";
@@ -16,11 +16,11 @@ public abstract class ModelWindow<TModel> : VisualElement
     private readonly ModelRegistry _registry;
     private readonly SubjectId _subject;
     private readonly List<IDisposable> _subscriptions = [];
-    private Model.Handle<TModel> _handle;
+    private Model.Handle<TAspect> _handle;
 
     protected VisualElement Body { get; }
 
-    protected ModelWindow(ModelRegistry registry, SubjectId subject, string title)
+    protected AspectWindow(ModelRegistry registry, SubjectId subject, string title)
     {
         _registry = registry;
         _subject = subject;
@@ -37,7 +37,7 @@ public abstract class ModelWindow<TModel> : VisualElement
         RegisterCallback<DetachFromPanelEvent>(OnDetached);
     }
 
-    protected abstract void Bind(TModel model);
+    protected abstract void Bind(TAspect model);
 
     protected void Track(IDisposable subscription)
     {
@@ -46,7 +46,7 @@ public abstract class ModelWindow<TModel> : VisualElement
 
     private void OnAttached(AttachToPanelEvent attached)
     {
-        _handle = _registry.Acquire<TModel>(_subject);
+        _handle = _registry.Acquire<TAspect>(_subject);
         Bind(_handle.Model);
     }
 

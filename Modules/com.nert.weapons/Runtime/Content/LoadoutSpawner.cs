@@ -88,7 +88,7 @@ internal static class LoadoutSpawner
             }
         }
 
-        var occupied = new bool[ModsModel.SlotCount];
+        var occupied = new bool[ModSlots.Count];
         for (var i = 0; i < loadout.Attached.Count; i++)
         {
             var mod = catalog.Mod(loadout.Attached[i]);

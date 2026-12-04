@@ -11,25 +11,44 @@ internal readonly record struct ReloadFinishedEvent(SubjectId Target, int Rounds
 
 internal readonly record struct AmmoSnapshot(int Rounds, bool Reloading);
 
-internal sealed class AmmoAspect(SubjectId subject, AmmoSnapshot initial)
-    : Model<AmmoSnapshot>(subject, initial)
+internal interface IAmmoAspect : IAspect
+{
+    AmmoSnapshot Ammo { get; }
+}
+
+internal interface IShotCounterAspect : IAspect
+{
+    int Shots { get; }
+}
+
+internal interface IPistolModel
+    : IAmmoAspect
+    , IShotCounterAspect;
+
+internal sealed class PistolModel(SubjectId subject, AmmoSnapshot initial)
+    : Model(subject)
+    , IPistolModel
     , IEventHandler<ShotFiredEvent>
     , IEventHandler<ReloadStartedEvent>
     , IEventHandler<ReloadFinishedEvent>
 {
+    private AmmoSnapshot _ammo = initial;
+    private int _shots;
+
+    public AmmoSnapshot Ammo => _ammo;
+    public int Shots => _shots;
+
     public void Handle(Revision revision, in ShotFiredEvent @event)
-        => Current = Current with { Rounds = @event.AmmoLeft };
+    {
+        Set(ref _ammo, _ammo with { Rounds = @event.AmmoLeft });
+        Set(ref _shots, _shots + 1);
+    }
 
     public void Handle(Revision revision, in ReloadStartedEvent @event)
-        => Current = Current with { Reloading = true };
+        => Set(ref _ammo, _ammo with { Reloading = true });
 
     public void Handle(Revision revision, in ReloadFinishedEvent @event)
-        => Current = new AmmoSnapshot(@event.Rounds, false);
-}
-
-internal sealed class ShotCounterAspect(SubjectId subject) : Model<int>(subject, 0), IEventHandler<ShotFiredEvent>
-{
-    public void Handle(Revision revision, in ShotFiredEvent @event) => Current++;
+        => Set(ref _ammo, new AmmoSnapshot(@event.Rounds, false));
 }
 
 internal sealed class FakeWeapons
@@ -67,8 +86,7 @@ internal sealed class FakeWeapons
     public ModelRegistry CreateRegistry()
     {
         var registry = new ModelRegistry(Queue);
-        registry.Register(subject => new AmmoAspect(subject, Read(subject)));
-        registry.Register(subject => new ShotCounterAspect(subject));
+        registry.Register(_ammo.ContainsKey, subject => new PistolModel(subject, Read(subject)));
         return registry;
     }
 }

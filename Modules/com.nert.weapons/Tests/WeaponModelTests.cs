@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Nert.Foundation;
+using Nert.Presentation;
 using NUnit.Framework;
 
 namespace Nert.Weapons.Tests;
 
-public sealed class AmmoAspectTests
+public sealed class WeaponModelTests
 {
     [Test]
     public void Acquire_StartsFromSimulationState()
@@ -15,11 +16,11 @@ public sealed class AmmoAspectTests
         fixture.Firearms.Fire(pistol);
         fixture.Step();
 
-        using var ammoHandle = fixture.Models.Acquire<AmmoAspect>(pistol);
+        using var weaponHandle = fixture.Models.Acquire<IWeaponModel>(pistol);
         fixture.Models.Update();
 
-        Assert.AreEqual(new AmmoSnapshot(6, 7, false), ammoHandle.Model.Current);
-        Assert.AreEqual(fixture.Loaded, ammoHandle.Model.Magazine);
+        Assert.AreEqual(new AmmoSnapshot(6, 7, false), weaponHandle.Model.Ammo);
+        Assert.AreEqual(fixture.Loaded, weaponHandle.Model.Magazine);
     }
 
     [Test]
@@ -27,10 +28,10 @@ public sealed class AmmoAspectTests
     {
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
-        using var ammoHandle = fixture.Models.Acquire<AmmoAspect>(pistol);
+        using var ammoHandle = fixture.Models.Acquire<IAmmoAspect>(pistol);
         var log = new List<string>();
-        using var rounds = ammoHandle.Model.Observe(ammo => ammo.Rounds, value => log.Add($"rounds {value}"));
-        using var busy = ammoHandle.Model.Observe(ammo => ammo.Reloading, value => log.Add($"busy {value}"));
+        using var rounds = ammoHandle.Model.Observe(weapon => weapon.Ammo.Rounds, value => log.Add($"rounds {value}"));
+        using var busy = ammoHandle.Model.Observe(weapon => weapon.Ammo.Reloading, value => log.Add($"busy {value}"));
         using var shots = ammoHandle.Model.On<ShotFiredEvent>(shot => log.Add($"shot {shot.RoundsLeft}"));
 
         fixture.Firearms.Fire(pistol);
@@ -59,7 +60,7 @@ public sealed class AmmoAspectTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol(7, 0);
         var spare = fixture.AddSpare(7);
-        using var ammoHandle = fixture.Models.Acquire<AmmoAspect>(pistol);
+        using var weaponHandle = fixture.Models.Acquire<IWeaponModel>(pistol);
         fixture.Firearms.Fire(pistol);
         fixture.Step();
         fixture.Firearms.StartReload(pistol);
@@ -71,8 +72,8 @@ public sealed class AmmoAspectTests
         fixture.Models.Update();
         var models = fixture.Models.Count;
 
-        Assert.AreEqual(spare, ammoHandle.Model.Magazine);
-        Assert.AreEqual(new AmmoSnapshot(6, 7, false), ammoHandle.Model.Current);
+        Assert.AreEqual(spare, weaponHandle.Model.Magazine);
+        Assert.AreEqual(new AmmoSnapshot(6, 7, false), weaponHandle.Model.Ammo);
         Assert.AreEqual(2, models);
     }
 
@@ -85,13 +86,13 @@ public sealed class AmmoAspectTests
         var suppressor = fixture.AddMod(TestContent.Suppressor);
         fixture.Firearms.Attach(pistol, suppressor);
         fixture.Step();
-        using var ammoHandle = fixture.Models.Acquire<AmmoAspect>(pistol);
-        using var inventoryHandle = fixture.Models.Acquire<InventoryModel>(fixture.Inventory);
-        using var modsHandle = fixture.Models.Acquire<ModsModel>(pistol);
-        using var statsHandle = fixture.Models.Acquire<StatsAspect>(pistol);
+        using var ammoHandle = fixture.Models.Acquire<IAmmoAspect>(pistol);
+        using var inventoryHandle = fixture.Models.Acquire<IInventoryAspect>(fixture.Inventory);
+        using var modsHandle = fixture.Models.Acquire<IModsAspect>(pistol);
+        using var statsHandle = fixture.Models.Acquire<IStatsAspect>(pistol);
         var observed = 0;
         var shots = 0;
-        using var rounds = ammoHandle.Model.Observe(ammo => ammo.Rounds, _ => observed++);
+        using var rounds = ammoHandle.Model.Observe(weapon => weapon.Ammo.Rounds, _ => observed++);
         using var shotsSubscription = ammoHandle.Model.On<ShotFiredEvent>(shot =>
         {
             if (shot.Suppressed) shots++;

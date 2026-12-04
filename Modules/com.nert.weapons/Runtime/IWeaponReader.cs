@@ -4,6 +4,8 @@ namespace Nert.Weapons;
 
 public interface IWeaponReader
 {
+    bool IsFirearm(SubjectId subject);
+    bool IsInventory(SubjectId subject);
     SubjectId ReadInserted(SubjectId weapon);
     bool IsReloading(SubjectId weapon);
     MagazineSnapshot ReadMagazine(SubjectId magazine);

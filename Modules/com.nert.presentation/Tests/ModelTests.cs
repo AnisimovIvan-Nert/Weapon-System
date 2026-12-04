@@ -18,8 +18,8 @@ public sealed class ModelTests
         var registry = weapons.CreateRegistry();
         var rounds = new List<int>();
 
-        using var ammoHandle = registry.Acquire<AmmoAspect>(Pistol);
-        using var watch = ammoHandle.Model.Observe(s => s.Rounds, rounds.Add);
+        using var ammoHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        using var watch = ammoHandle.Model.Observe(pistol => pistol.Ammo.Rounds, rounds.Add);
 
         CollectionAssert.AreEqual(new[] { 7 }, rounds);
     }
@@ -34,10 +34,10 @@ public sealed class ModelTests
         var empty = new List<bool>();
         var reloading = new List<bool>();
 
-        using var ammoHandle = registry.Acquire<AmmoAspect>(Pistol);
-        using var hud = ammoHandle.Model.Observe(s => s.Rounds, rounds.Add);
-        using var badge = ammoHandle.Model.Observe(s => s.Rounds == 0, empty.Add);
-        using var icon = ammoHandle.Model.Observe(s => s.Reloading, reloading.Add);
+        using var ammoHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        using var hud = ammoHandle.Model.Observe(pistol => pistol.Ammo.Rounds, rounds.Add);
+        using var badge = ammoHandle.Model.Observe(pistol => pistol.Ammo.Rounds == 0, empty.Add);
+        using var icon = ammoHandle.Model.Observe(pistol => pistol.Ammo.Reloading, reloading.Add);
 
         weapons.Fire(Pistol);
         registry.Update();
@@ -61,8 +61,8 @@ public sealed class ModelTests
         var registry = weapons.CreateRegistry();
         var rounds = new List<int>();
 
-        using var ammoHandle = registry.Acquire<AmmoAspect>(Pistol);
-        using var hud = ammoHandle.Model.Observe(s => s.Rounds, rounds.Add);
+        using var ammoHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        using var hud = ammoHandle.Model.Observe(pistol => pistol.Ammo.Rounds, rounds.Add);
 
         weapons.Fire(Pistol);
         weapons.Fire(Pistol);
@@ -80,12 +80,12 @@ public sealed class ModelTests
         var registry = weapons.CreateRegistry();
         var log = new List<string>();
 
-        using var ammoHandle = registry.Acquire<AmmoAspect>(Pistol);
-        using var shotsHandle = registry.Acquire<ShotCounterAspect>(Pistol);
+        using var ammoHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        using var shotsHandle = registry.Acquire<IShotCounterAspect>(Pistol);
         using var effects = ammoHandle.Model.On<ShotFiredEvent>(e =>
-            log.Add($"shot {e.AmmoLeft} model {ammoHandle.Model.Current.Rounds} shots {shotsHandle.Model.Current}"));
-        using var hud = ammoHandle.Model.Observe(s => s.Rounds, r => log.Add($"rounds {r}"));
-        using var counter = shotsHandle.Model.Observe(s => s, s => log.Add($"shots {s}"));
+            log.Add($"shot {e.AmmoLeft} model {ammoHandle.Model.Ammo.Rounds} shots {shotsHandle.Model.Shots}"));
+        using var hud = ammoHandle.Model.Observe(pistol => pistol.Ammo.Rounds, r => log.Add($"rounds {r}"));
+        using var counter = shotsHandle.Model.Observe(pistol => pistol.Shots, s => log.Add($"shots {s}"));
 
         weapons.Fire(Pistol);
         registry.Update();
@@ -104,8 +104,8 @@ public sealed class ModelTests
         var registry = weapons.CreateRegistry();
         var log = new List<string>();
 
-        using var pistolHandle = registry.Acquire<AmmoAspect>(Pistol);
-        using var revolverHandle = registry.Acquire<AmmoAspect>(Revolver);
+        using var pistolHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        using var revolverHandle = registry.Acquire<IAmmoAspect>(Revolver);
         using var pistolShots = pistolHandle.Model.On<ShotFiredEvent>(_ => log.Add("pistol shot"));
         using var revolverShots = revolverHandle.Model.On<ShotFiredEvent>(_ => log.Add("revolver shot"));
         using var revolverReload = revolverHandle.Model.On<ReloadStartedEvent>(_ => log.Add("revolver reload"));
@@ -130,8 +130,8 @@ public sealed class ModelTests
         var rounds = new List<int>();
         var shots = 0;
 
-        using var ammoHandle = registry.Acquire<AmmoAspect>(Pistol);
-        var hud = ammoHandle.Model.Observe(s => s.Rounds, rounds.Add);
+        using var ammoHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        var hud = ammoHandle.Model.Observe(pistol => pistol.Ammo.Rounds, rounds.Add);
         var effects = ammoHandle.Model.On<ShotFiredEvent>(_ => shots++);
         hud.Dispose();
         effects.Dispose();
@@ -155,10 +155,10 @@ public sealed class ModelTests
         IDisposable lateWatch = null;
         IDisposable lateEffects = null;
 
-        using var ammoHandle = registry.Acquire<AmmoAspect>(Pistol);
-        using var closer = ammoHandle.Model.Observe(s => s.Rounds, _ => lateWatch?.Dispose());
+        using var ammoHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        using var closer = ammoHandle.Model.Observe(pistol => pistol.Ammo.Rounds, _ => lateWatch?.Dispose());
         using var effectsCloser = ammoHandle.Model.On<ShotFiredEvent>(_ => lateEffects?.Dispose());
-        lateWatch = ammoHandle.Model.Observe(s => s.Rounds, late.Add);
+        lateWatch = ammoHandle.Model.Observe(pistol => pistol.Ammo.Rounds, late.Add);
         lateEffects = ammoHandle.Model.On<ShotFiredEvent>(_ => lateShots++);
 
         weapons.Fire(Pistol);

@@ -4,22 +4,24 @@ using Nert.Presentation;
 namespace Nert.Weapons;
 
 public sealed class InventoryModel
-    : Model<InventorySnapshot>
+    : Model
+    , IInventoryModel
     , IEventHandler<ItemStoredEvent>
     , IEventHandler<ItemTakenEvent>
 {
     private readonly ModelRegistry _registry;
-    private readonly Model.Handle<MagazineModel>[] _magazineHandles;
-    private readonly Model.Handle<ModModel>[] _modHandles;
+    private readonly Model.Handle<IAmmoAspect>[] _magazineHandles;
+    private readonly Model.Handle<IModAspect>[] _modHandles;
     private readonly int[] _magazineVersions;
-    private bool _dirty;
+    private InventorySnapshot _inventory;
+    private bool _dirty = true;
 
-    public InventoryModel(SubjectId inventory, IWeaponReader reader, ModelRegistry registry) : base(inventory, default)
+    public InventoryModel(SubjectId inventory, IWeaponReader reader, ModelRegistry registry) : base(inventory)
     {
         _registry = registry;
         var capacity = reader.ReadCapacity(inventory);
-        _magazineHandles = new Model.Handle<MagazineModel>[capacity];
-        _modHandles = new Model.Handle<ModModel>[capacity];
+        _magazineHandles = new Model.Handle<IAmmoAspect>[capacity];
+        _modHandles = new Model.Handle<IModAspect>[capacity];
         _magazineVersions = new int[capacity];
 
         for (var slot = 0; slot < capacity; slot++)
@@ -29,18 +31,19 @@ public sealed class InventoryModel
             Occupy(slot, item, kind);
         }
 
-        _dirty = true;
         Compose();
     }
 
-    public int Capacity => _magazineHandles.Length;
+    public InventorySnapshot Inventory => _inventory;
 
-    public bool TryReadSlot(int slot, out SlotSnapshot item)
+    private int Capacity => _magazineHandles.Length;
+
+    public bool TryReadItem(int slot, out SlotSnapshot item)
     {
         var magazineHandle = _magazineHandles[slot];
         var modHandle = _modHandles[slot];
-        if (magazineHandle != null) item = new SlotSnapshot(ItemKind.Magazine, magazineHandle.Model.Current, default);
-        else if (modHandle != null) item = new SlotSnapshot(ItemKind.Mod, default, modHandle.Model.Current);
+        if (magazineHandle != null) item = new SlotSnapshot(ItemKind.Magazine, magazineHandle.Model.Ammo, default);
+        else if (modHandle != null) item = new SlotSnapshot(ItemKind.Mod, default, modHandle.Model.Mod);
         else item = default;
 
         return item.Kind != ItemKind.None;
@@ -80,7 +83,7 @@ public sealed class InventoryModel
             }
 
             stored++;
-            rounds += magazine.Current.Rounds;
+            rounds += magazine.Ammo.Rounds;
         }
 
         if (!_dirty)
@@ -89,7 +92,8 @@ public sealed class InventoryModel
         }
 
         _dirty = false;
-        Current = new InventorySnapshot(Capacity, stored, rounds, Current.Changes + 1);
+        var inventory = new InventorySnapshot(Capacity, stored, rounds, _inventory.Changes + 1);
+        Set(ref _inventory, inventory);
     }
 
     protected override void OnReleased()
@@ -102,8 +106,8 @@ public sealed class InventoryModel
 
     private void Occupy(int slot, SubjectId item, ItemKind kind)
     {
-        var magazineHandle = kind == ItemKind.Magazine ? _registry.Acquire<MagazineModel>(item) : null;
-        var modHandle = kind == ItemKind.Mod ? _registry.Acquire<ModModel>(item) : null;
+        var magazineHandle = kind == ItemKind.Magazine ? _registry.Acquire<IAmmoAspect>(item) : null;
+        var modHandle = kind == ItemKind.Mod ? _registry.Acquire<IModAspect>(item) : null;
         Vacate(slot);
         _magazineHandles[slot] = magazineHandle;
         _modHandles[slot] = modHandle;

@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Nert.Weapons.Sandbox;
 
-public sealed class EffectsLogWindow : ModelWindow<AmmoAspect>
+public sealed class EffectsLogWindow : AspectWindow<IWeaponModel>
 {
     private const int MaxEntries = 10;
 
@@ -21,7 +21,7 @@ public sealed class EffectsLogWindow : ModelWindow<AmmoAspect>
         _entries.contentContainer.RegisterCallback<GeometryChangedEvent>(ScrollToEnd);
     }
 
-    protected override void Bind(AmmoAspect model)
+    protected override void Bind(IWeaponModel model)
     {
         var shots = model.On<ShotFiredEvent>(shot => Write($"{(shot.Suppressed ? "Pew" : "Bang")}, {shot.RoundsLeft} left"));
         Track(shots);

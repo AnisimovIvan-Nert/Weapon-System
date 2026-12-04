@@ -5,6 +5,7 @@ namespace Nert.Weapons;
 
 public sealed class Firearms(World world) : IWeaponReader
 {
+    private readonly ComponentStore<Firearm> _firearms = world.Components<Firearm>();
     private readonly ComponentStore<Magazine> _magazines = world.Components<Magazine>();
     private readonly ComponentStore<InsertedMagazine> _inserted = world.Components<InsertedMagazine>();
     private readonly ComponentStore<Reloading> _reloading = world.Components<Reloading>();
@@ -88,6 +89,10 @@ public sealed class Firearms(World world) : IWeaponReader
         var loaded = magazine == default ? default : ReadMagazine(magazine);
         return new AmmoSnapshot(loaded.Rounds, loaded.Capacity, reloading);
     }
+
+    public bool IsFirearm(SubjectId subject) => _firearms.Has(subject);
+
+    public bool IsInventory(SubjectId subject) => _inventories.Has(subject);
 
     public SubjectId ReadInserted(SubjectId weapon)
         => _inserted.Has(weapon) ? _inserted.Read(weapon).Magazine : default;

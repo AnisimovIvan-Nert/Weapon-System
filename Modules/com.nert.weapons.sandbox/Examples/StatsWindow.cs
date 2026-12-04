@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Nert.Weapons.Sandbox;
 
-public sealed class StatsWindow : ModelWindow<StatsAspect>
+public sealed class StatsWindow : AspectWindow<IStatsAspect>
 {
     private readonly int _ticksPerSecond;
     private readonly Label _reload = new();
@@ -21,11 +21,11 @@ public sealed class StatsWindow : ModelWindow<StatsAspect>
         Body.Add(_noise);
     }
 
-    protected override void Bind(StatsAspect model)
+    protected override void Bind(IStatsAspect model)
     {
-        var reload = model.Observe(stats => stats.ReloadTicks, ShowReload);
+        var reload = model.Observe(aspect => aspect.Stats.ReloadTicks, ShowReload);
         Track(reload);
-        var noise = model.Observe(stats => stats.Suppressed, ShowNoise);
+        var noise = model.Observe(aspect => aspect.Stats.Suppressed, ShowNoise);
         Track(noise);
     }
 

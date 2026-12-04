@@ -10,18 +10,19 @@ public sealed class ModelRegistryTests
     private static readonly SubjectId Revolver = new(2, 1);
 
     [Test]
-    public void Acquire_SameSubjectAndType_SharesModel()
+    public void Acquire_DifferentAspectsOfSubject_SharesModel()
     {
         var weapons = new FakeWeapons();
         weapons.Add(Pistol, 7);
         var registry = weapons.CreateRegistry();
 
-        using var hudHandle = registry.Acquire<AmmoAspect>(Pistol);
-        using var inventoryHandle = registry.Acquire<AmmoAspect>(Pistol);
-        using var counterHandle = registry.Acquire<ShotCounterAspect>(Pistol);
+        using var hudHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        using var inventoryHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        using var counterHandle = registry.Acquire<IShotCounterAspect>(Pistol);
 
         Assert.AreSame(hudHandle.Model, inventoryHandle.Model);
-        Assert.AreEqual(2, registry.Count);
+        Assert.AreSame(hudHandle.Model, counterHandle.Model);
+        Assert.AreEqual(1, registry.Count);
     }
 
     [Test]
@@ -30,8 +31,8 @@ public sealed class ModelRegistryTests
         var weapons = new FakeWeapons();
         weapons.Add(Pistol, 7);
         var registry = weapons.CreateRegistry();
-        var hudHandle = registry.Acquire<AmmoAspect>(Pistol);
-        var inventoryHandle = registry.Acquire<AmmoAspect>(Pistol);
+        var hudHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        var inventoryHandle = registry.Acquire<IAmmoAspect>(Pistol);
 
         hudHandle.Dispose();
         hudHandle.Dispose();
@@ -41,9 +42,9 @@ public sealed class ModelRegistryTests
         Assert.AreEqual(0, registry.Count);
 
         weapons.Fire(Pistol);
-        using var reopenedHandle = registry.Acquire<AmmoAspect>(Pistol);
+        using var reopenedHandle = registry.Acquire<IAmmoAspect>(Pistol);
         Assert.AreNotSame(hudHandle.Model, reopenedHandle.Model);
-        Assert.AreEqual(6, reopenedHandle.Model.Current.Rounds);
+        Assert.AreEqual(6, reopenedHandle.Model.Ammo.Rounds);
     }
 
     [Test]
@@ -54,11 +55,11 @@ public sealed class ModelRegistryTests
         weapons.Add(Revolver, 6);
         var registry = weapons.CreateRegistry();
 
-        using var pistolHandle = registry.Acquire<AmmoAspect>(Pistol);
+        using var pistolHandle = registry.Acquire<IAmmoAspect>(Pistol);
         weapons.Fire(Revolver);
         registry.Update();
 
-        Assert.AreEqual(7, pistolHandle.Model.Current.Rounds);
+        Assert.AreEqual(7, pistolHandle.Model.Ammo.Rounds);
         Assert.AreEqual(0, weapons.Queue.CommittedCount);
     }
 
@@ -71,30 +72,49 @@ public sealed class ModelRegistryTests
         var shots = 0;
 
         weapons.Fire(Pistol);
-        using var ammoHandle = registry.Acquire<AmmoAspect>(Pistol);
-        using var counterHandle = registry.Acquire<ShotCounterAspect>(Pistol);
+        using var ammoHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        using var counterHandle = registry.Acquire<IShotCounterAspect>(Pistol);
         using var effects = ammoHandle.Model.On<ShotFiredEvent>(_ => shots++);
         registry.Update();
 
-        Assert.AreEqual(6, ammoHandle.Model.Current.Rounds);
-        Assert.AreEqual(0, counterHandle.Model.Current);
+        Assert.AreEqual(6, ammoHandle.Model.Ammo.Rounds);
+        Assert.AreEqual(0, counterHandle.Model.Shots);
         Assert.AreEqual(0, shots);
 
         weapons.Fire(Pistol);
         registry.Update();
 
-        Assert.AreEqual(5, ammoHandle.Model.Current.Rounds);
-        Assert.AreEqual(1, counterHandle.Model.Current);
+        Assert.AreEqual(5, ammoHandle.Model.Ammo.Rounds);
+        Assert.AreEqual(1, counterHandle.Model.Shots);
         Assert.AreEqual(1, shots);
     }
 
     [Test]
-    public void Acquire_UnregisteredModel_Throws()
+    public void Acquire_SubjectWithoutFactory_Throws()
     {
-        var registry = new ModelRegistry(new EventQueue());
+        var weapons = new FakeWeapons();
+        var registry = weapons.CreateRegistry();
 
-        Assert.Throws<InvalidOperationException>(() => registry.Acquire<AmmoAspect>(Pistol));
+        Assert.Throws<InvalidOperationException>(() => registry.Acquire<IAmmoAspect>(Pistol));
         Assert.AreEqual(0, registry.Count);
+    }
+
+    [Test]
+    public void Acquire_MissingAspect_ThrowsAndKeepsModelsOfOtherHandles()
+    {
+        var links = new FakeLinks();
+        links.Set(Pistol, 1);
+        links.Link(Revolver, Pistol);
+        var registry = links.CreateRegistry();
+
+        Assert.Throws<InvalidOperationException>(() => registry.Acquire<IAmmoAspect>(Revolver));
+        var afterNew = registry.Count;
+        using var valueHandle = registry.Acquire<IValueAspect>(Pistol);
+        Assert.Throws<InvalidOperationException>(() => registry.Acquire<IAmmoAspect>(Pistol));
+        var afterShared = registry.Count;
+
+        Assert.AreEqual(0, afterNew);
+        Assert.AreEqual(1, afterShared);
     }
 
     [Test]
@@ -107,11 +127,11 @@ public sealed class ModelRegistryTests
         var notifications = 0;
         var shots = 0;
 
-        using var ammoHandle = registry.Acquire<AmmoAspect>(Pistol);
-        using var counterHandle = registry.Acquire<ShotCounterAspect>(Pistol);
-        using var hud = ammoHandle.Model.Observe(s => s.Rounds, _ => notifications++);
-        using var icon = ammoHandle.Model.Observe(s => s.Reloading, _ => notifications++);
-        using var total = counterHandle.Model.Observe(s => s, _ => notifications++);
+        using var ammoHandle = registry.Acquire<IAmmoAspect>(Pistol);
+        using var counterHandle = registry.Acquire<IShotCounterAspect>(Pistol);
+        using var hud = ammoHandle.Model.Observe(pistol => pistol.Ammo.Rounds, _ => notifications++);
+        using var icon = ammoHandle.Model.Observe(pistol => pistol.Ammo.Reloading, _ => notifications++);
+        using var total = counterHandle.Model.Observe(pistol => pistol.Shots, _ => notifications++);
         using var effects = ammoHandle.Model.On<ShotFiredEvent>(_ => shots++);
         RunFrames(weapons, registry, 8);
 

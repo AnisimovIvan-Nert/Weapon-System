@@ -5,21 +5,19 @@ namespace Nert.Presentation;
 
 public abstract partial class Model
 {
-    public sealed class Handle<TModel> : IDisposable
-        where TModel : Model
+    public sealed class Handle<TAspect> : IDisposable
+        where TAspect : class, IAspect
     {
         private readonly ModelRegistry _registry;
-        private readonly (SubjectId Subject, Type Type) _key;
         private bool _disposed;
 
-        internal Handle(ModelRegistry registry, (SubjectId Subject, Type Type) key, TModel model)
+        internal Handle(ModelRegistry registry, TAspect model)
         {
             _registry = registry;
-            _key = key;
             Model = model;
         }
 
-        public TModel Model { get; }
+        public TAspect Model { get; }
 
         public void Dispose()
         {
@@ -29,7 +27,7 @@ public abstract partial class Model
             }
 
             _disposed = true;
-            _registry.Release(_key);
+            _registry.Release(Model.Subject);
         }
     }
 }

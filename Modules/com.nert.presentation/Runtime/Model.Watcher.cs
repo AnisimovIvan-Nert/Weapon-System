@@ -3,37 +3,51 @@ using System.Collections.Generic;
 
 namespace Nert.Presentation;
 
-public abstract partial class Model<TSnapshot>
-    where TSnapshot : struct
+public abstract partial class Model
 {
-    private abstract class Watcher
+    internal abstract class Watcher(Model owner) : IDisposable
     {
-        public abstract void Check(TSnapshot snapshot);
-    }
+        protected bool IsDisposed { get; private set; }
 
-    private sealed class Watcher<TSlice>(
-        Model<TSnapshot> owner,
-        Func<TSnapshot, TSlice> select,
-        Action<TSlice> onChanged)
-        : Watcher, IDisposable
-    {
-        private TSlice _last;
-        private bool _disposed;
+        public abstract void Start();
 
-        public void Start(TSnapshot snapshot)
+        public abstract void Check();
+
+        public void Dispose()
         {
-            _last = select(snapshot);
-            onChanged(_last);
-        }
-
-        public override void Check(TSnapshot snapshot)
-        {
-            if (_disposed)
+            if (IsDisposed)
             {
                 return;
             }
 
-            var value = select(snapshot);
+            IsDisposed = true;
+            owner._watchers = ArrayCopy.Remove(owner._watchers, this);
+        }
+    }
+
+    internal sealed class Watcher<TAspect, TSlice>(
+        Model owner,
+        TAspect aspect,
+        Func<TAspect, TSlice> select,
+        Action<TSlice> onChanged)
+        : Watcher(owner)
+    {
+        private TSlice _last;
+
+        public override void Start()
+        {
+            _last = select(aspect);
+            onChanged(_last);
+        }
+
+        public override void Check()
+        {
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            var value = select(aspect);
             if (EqualityComparer<TSlice>.Default.Equals(value, _last))
             {
                 return;
@@ -41,17 +55,6 @@ public abstract partial class Model<TSnapshot>
 
             _last = value;
             onChanged(value);
-        }
-
-        public void Dispose()
-        {
-            if (_disposed)
-            {
-                return;
-            }
-
-            _disposed = true;
-            owner._watchers = ArrayCopy.Remove<Watcher>(owner._watchers, this);
         }
     }
 }

@@ -17,7 +17,7 @@ public sealed class CompositeModelTests
         var registry = links.CreateRegistry();
         using var linkHandle = registry.Acquire<LinkModel>(Holder);
         var log = new List<int>();
-        using var values = linkHandle.Model.Observe(value => value, log.Add);
+        using var values = linkHandle.Model.Observe(link => link.Value, log.Add);
 
         links.Add(First, 4);
         registry.Update();
@@ -36,12 +36,12 @@ public sealed class CompositeModelTests
         links.Link(Holder, Second);
         links.Add(Second, 7);
         registry.Update();
-        var afterRelink = linkHandle.Model.Current;
+        var afterRelink = linkHandle.Model.Value;
         links.Add(Second, 1);
         registry.Update();
 
         Assert.AreEqual(22, afterRelink);
-        Assert.AreEqual(23, linkHandle.Model.Current);
+        Assert.AreEqual(23, linkHandle.Model.Value);
         Assert.AreEqual(Second, linkHandle.Model.Child);
     }
 

@@ -1,58 +1,20 @@
 using System;
+using System.Collections.Generic;
 using Nert.Foundation;
 
 namespace Nert.Presentation;
 
-public abstract partial class Model(SubjectId subject)
+public abstract partial class Model(SubjectId subject) : IAspect
 {
+    private Watcher[] _watchers = [];
+    private EventChannel[] _channels = [];
+    private bool _changed;
+
     public SubjectId Subject { get; } = subject;
-    public int Version { get; private protected set; }
+    public int Version { get; private set; }
 
     internal Revision Seed { get; set; }
     internal bool IsReleased { get; private set; }
-
-    internal abstract void Stage<TEvent>(Revision revision, in TEvent @event, EventJournal journal)
-        where TEvent : struct, ISubjectEvent;
-
-    internal abstract void NotifyObservers();
-
-    internal void Release()
-    {
-        IsReleased = true;
-        OnReleased();
-    }
-
-    protected virtual void OnReleased()
-    {
-    }
-}
-
-public abstract partial class Model<TSnapshot>(SubjectId subject, TSnapshot initial) : Model(subject)
-    where TSnapshot : struct
-{
-    private TSnapshot _current = initial;
-    private bool _changed;
-    private Watcher[] _watchers = Array.Empty<Watcher>();
-    private EventChannel[] _channels = Array.Empty<EventChannel>();
-
-    public TSnapshot Current
-    {
-        get => _current;
-        protected set
-        {
-            _current = value;
-            _changed = true;
-            Version++;
-        }
-    }
-
-    public IDisposable Observe<TSlice>(Func<TSnapshot, TSlice> select, Action<TSlice> onChanged)
-    {
-        var watcher = new Watcher<TSlice>(this, select, onChanged);
-        _watchers = ArrayCopy.Add(_watchers, watcher);
-        watcher.Start(_current);
-        return watcher;
-    }
 
     public IDisposable On<TEvent>(Action<TEvent> handler)
         where TEvent : struct, ISubjectEvent
@@ -67,7 +29,15 @@ public abstract partial class Model<TSnapshot>(SubjectId subject, TSnapshot init
         return channel.Subscribe(handler);
     }
 
-    internal override void Stage<TEvent>(Revision revision, in TEvent @event, EventJournal journal)
+    internal IDisposable Watch(Watcher watcher)
+    {
+        _watchers = ArrayCopy.Add(_watchers, watcher);
+        watcher.Start();
+        return watcher;
+    }
+
+    internal void Stage<TEvent>(Revision revision, in TEvent @event, EventJournal journal)
+        where TEvent : struct, ISubjectEvent
     {
         if (IsReleased || revision <= Seed)
         {
@@ -86,7 +56,7 @@ public abstract partial class Model<TSnapshot>(SubjectId subject, TSnapshot init
         journal.Add(channel, index);
     }
 
-    internal override void NotifyObservers()
+    internal void NotifyObservers()
     {
         if (IsReleased)
         {
@@ -103,11 +73,33 @@ public abstract partial class Model<TSnapshot>(SubjectId subject, TSnapshot init
         var watchers = _watchers;
         for (var i = 0; i < watchers.Length; i++)
         {
-            watchers[i].Check(_current);
+            watchers[i].Check();
         }
     }
 
+    internal void Release()
+    {
+        IsReleased = true;
+        OnReleased();
+    }
+
+    protected void Set<T>(ref T field, T value)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return;
+        }
+
+        field = value;
+        _changed = true;
+        Version++;
+    }
+
     protected virtual void Compose()
+    {
+    }
+
+    protected virtual void OnReleased()
     {
     }
 

@@ -6,14 +6,14 @@ using UnityEngine.UIElements;
 
 namespace Nert.Weapons.Sandbox;
 
-public sealed class InventoryWindow : ModelWindow<InventoryModel>
+public sealed class InventoryWindow : AspectWindow<IInventoryAspect>
 {
     private readonly Label _summary = new();
     private readonly VisualElement _slots = new();
     private readonly List<VisualElement> _fills = [];
     private readonly List<Label> _captions = [];
     private readonly WeaponCatalog _catalog;
-    private InventoryModel _model;
+    private IInventoryAspect _model;
 
     public InventoryWindow(ModelRegistry registry, SubjectId inventory, WeaponCatalog catalog) : base(registry, inventory, "Inventory")
     {
@@ -23,11 +23,11 @@ public sealed class InventoryWindow : ModelWindow<InventoryModel>
         Body.Add(_slots);
     }
 
-    protected override void Bind(InventoryModel model)
+    protected override void Bind(IInventoryAspect model)
     {
         _model = model;
-        BuildSlots(model.Capacity);
-        var contents = model.Observe(inventory => inventory, Show);
+        BuildSlots(model.Inventory.Capacity);
+        var contents = model.Observe(aspect => aspect.Inventory, Show);
         Track(contents);
     }
 
@@ -62,8 +62,8 @@ public sealed class InventoryWindow : ModelWindow<InventoryModel>
 
         for (var slot = 0; slot < _fills.Count; slot++)
         {
-            _model.TryReadSlot(slot, out var item);
-            var magazine = item.Magazine;
+            _model.TryReadItem(slot, out var item);
+            var magazine = item.Ammo;
             var fill = item.Kind == ItemKind.Magazine && magazine.Capacity > 0 ? 100f * magazine.Rounds / magazine.Capacity : 0f;
             _fills[slot].style.width = Length.Percent(fill);
             _captions[slot].text = Describe(item);
@@ -72,7 +72,7 @@ public sealed class InventoryWindow : ModelWindow<InventoryModel>
 
     private string Describe(SlotSnapshot item) => item.Kind switch
     {
-        ItemKind.Magazine => $"{item.Magazine.Rounds} / {item.Magazine.Capacity}",
+        ItemKind.Magazine => $"{item.Ammo.Rounds} / {item.Ammo.Capacity}",
         ItemKind.Mod => _catalog.NameOf(item.Mod.Content),
         _ => "Empty"
     };
