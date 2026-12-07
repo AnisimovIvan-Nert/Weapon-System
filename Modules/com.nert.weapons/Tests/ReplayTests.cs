@@ -15,11 +15,11 @@ public sealed class ReplayTests
 
         var replayed = Replay(recorded.Log);
 
-        Assert.Greater(recorded.Receiver.Shots, 20);
-        Assert.Greater(recorded.Receiver.Reloads, 2);
-        Assert.Greater(recorded.Receiver.Swaps, 2);
-        Assert.Greater(recorded.Receiver.Refusals, 2);
-        Assert.AreEqual(recorded.Receiver.Digest, replayed.Receiver.Digest);
+        Assert.Greater(recorded.Tally.Shots, 20);
+        Assert.Greater(recorded.Tally.Reloads, 2);
+        Assert.Greater(recorded.Tally.Swaps, 2);
+        Assert.Greater(recorded.Tally.Refusals, 2);
+        Assert.AreEqual(recorded.Tally.Digest, replayed.Tally.Digest);
         Assert.AreEqual(recorded.State, replayed.State);
     }
 
@@ -42,7 +42,7 @@ public sealed class ReplayTests
         var first = Record(1);
         var second = Record(2);
 
-        Assert.AreNotEqual(first.Receiver.Digest, second.Receiver.Digest);
+        Assert.AreNotEqual(first.Tally.Digest, second.Tally.Digest);
         Assert.AreNotEqual(first.State, second.State);
     }
 
@@ -50,7 +50,7 @@ public sealed class ReplayTests
     public void Session_KeepsReverseLinksConsistent()
     {
         var setup = Setup();
-        var receiver = new SessionReceiver();
+        var tally = new SessionTally();
         var random = 4242u;
 
         for (var tick = 0; tick < SessionTicks; tick++)
@@ -59,11 +59,11 @@ public sealed class ReplayTests
             Act(setup, random >> 24);
             setup.Fixture.Step();
             LinkAssert.Consistent(setup.Fixture.World);
-            setup.Fixture.Events.Dispatch(receiver);
+            setup.Fixture.Events.Dispatch(tally);
         }
 
-        Assert.Greater(receiver.Reloads, 2);
-        Assert.Greater(receiver.Swaps, 2);
+        Assert.Greater(tally.Reloads, 2);
+        Assert.Greater(tally.Swaps, 2);
     }
 
     private static Session Record(uint seed)
@@ -71,8 +71,8 @@ public sealed class ReplayTests
         var setup = Setup();
         var recorder = new InputRecorder(CreateCodecs());
         setup.Fixture.World.ScheduleListener = recorder;
-        var receiver = new SessionReceiver();
-        setup.Fixture.Events.Dispatch(new NullReceiver());
+        var tally = new SessionTally();
+        setup.Fixture.Events.Dispatch(new NullEventReceiver());
         var random = seed;
 
         for (var tick = 0; tick < SessionTicks; tick++)
@@ -80,29 +80,29 @@ public sealed class ReplayTests
             random = random * 1664525 + 1013904223;
             Act(setup, random >> 24);
             setup.Fixture.Step();
-            setup.Fixture.Events.Dispatch(receiver);
+            setup.Fixture.Events.Dispatch(tally);
         }
 
         var log = recorder.ToLog();
         var state = setup.Fixture.World.Digest();
-        return new Session(log, receiver, state);
+        return new Session(log, tally, state);
     }
 
     private static Session Replay(InputLog log)
     {
         var setup = Setup();
         var player = new InputPlayer(log, CreateCodecs());
-        var receiver = new SessionReceiver();
-        setup.Fixture.Events.Dispatch(new NullReceiver());
+        var tally = new SessionTally();
+        setup.Fixture.Events.Dispatch(new NullEventReceiver());
 
         while (setup.Fixture.World.Time.Tick < SessionTicks)
         {
             player.Step(setup.Fixture.World);
-            setup.Fixture.Events.Dispatch(receiver);
+            setup.Fixture.Events.Dispatch(tally);
         }
 
         var state = setup.Fixture.World.Digest();
-        return new Session(log, receiver, state);
+        return new Session(log, tally, state);
     }
 
     private static void Act(SessionSetup setup, uint roll)
@@ -170,5 +170,5 @@ public sealed class ReplayTests
 
     private sealed record SessionSetup(WeaponFixture Fixture, SubjectId Pistol, SubjectId Suppressor, SubjectId Compensator, SubjectId Funnel);
 
-    private sealed record Session(InputLog Log, SessionReceiver Receiver, ulong State);
+    private sealed record Session(InputLog Log, SessionTally Tally, ulong State);
 }

@@ -13,17 +13,17 @@ public sealed class StepTests
         var world = new World(queue);
         var first = OperationTests.Spawn(world, 10);
         var second = OperationTests.Spawn(world, 20);
-        queue.Dispatch(new CountingReceiver());
+        queue.Dispatch(new EventCounter());
 
         world.Schedule(new DamageOperation(second, 5));
         world.Schedule(new DamageOperation(first, 1));
         var pending = world.Components<Health>().Read(second);
         world.Step();
-        var receiver = new RecordingReceiver();
-        queue.Dispatch(receiver);
+        var log = new EventLog();
+        queue.Dispatch(log);
 
         Assert.AreEqual(20, pending.Value);
-        Assert.AreEqual(new[] { "health 1 15 @3", "health 0 9 @4" }, receiver.Log);
+        Assert.AreEqual(new[] { "health 1 15 @3", "health 0 9 @4" }, log.Entries);
     }
 
     [Test]
@@ -49,14 +49,14 @@ public sealed class StepTests
         var world = new World(queue);
         var subject = OperationTests.Spawn(world, 10);
         world.Systems.Add(new AnnouncingSystem { Target = subject });
-        queue.Dispatch(new CountingReceiver());
+        queue.Dispatch(new EventCounter());
 
         world.Step();
-        var receiver = new CountingReceiver();
-        queue.Dispatch(receiver);
+        var counter = new EventCounter();
+        queue.Dispatch(counter);
 
         Assert.AreEqual(0, queue.StagedCount);
-        Assert.AreEqual(1, receiver.Count);
+        Assert.AreEqual(1, counter.Count);
     }
 
     [Test]
@@ -108,11 +108,11 @@ public sealed class StepTests
         var world = new World(new EventQueue());
         var subject = OperationTests.Spawn(world, 10);
         world.Systems.Add(new RegenerationSystem());
-        var receiver = new CountingReceiver();
-        Steps(world, subject, receiver, 8);
+        var counter = new EventCounter();
+        Steps(world, subject, counter, 8);
 
         var before = GC.GetAllocatedBytesForCurrentThread();
-        Steps(world, subject, receiver, 1000);
+        Steps(world, subject, counter, 1000);
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.AreEqual(0L, allocated);
@@ -125,7 +125,7 @@ public sealed class StepTests
         world.Systems.Add(new RegenerationSystem());
         var first = OperationTests.Spawn(world, 10);
         var second = OperationTests.Spawn(world, 20);
-        var receiver = new RecordingReceiver();
+        var log = new EventLog();
 
         for (var tick = 0; tick < 5; tick++)
         {
@@ -133,19 +133,19 @@ public sealed class StepTests
             else world.Schedule(new DamageOperation(second, 4));
 
             world.Step();
-            queue.Dispatch(receiver);
+            queue.Dispatch(log);
         }
 
-        return receiver.Log.ToArray();
+        return log.Entries.ToArray();
     }
 
-    private static void Steps(World world, SubjectId subject, CountingReceiver receiver, int steps)
+    private static void Steps(World world, SubjectId subject, EventCounter counter, int steps)
     {
         for (var i = 0; i < steps; i++)
         {
             world.Schedule(new DamageOperation(subject, 1));
             world.Step();
-            world.Events.Dispatch(receiver);
+            world.Events.Dispatch(counter);
         }
     }
 }

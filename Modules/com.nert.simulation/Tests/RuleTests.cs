@@ -63,15 +63,15 @@ public sealed class RuleTests
         world.Rules.Add(new FrozenRule());
         var subject = OperationTests.Spawn(world, 10);
         Freeze(world, subject);
-        queue.Dispatch(new CountingReceiver());
+        queue.Dispatch(new EventCounter());
 
         world.Schedule(new DamageOperation(subject, 4));
         world.Step();
-        var receiver = new RejectionReceiver();
-        queue.Dispatch(receiver);
+        var log = new RejectionLog();
+        queue.Dispatch(log);
         var health = world.Components<Health>().Read(subject);
 
-        Assert.AreEqual(new[] { new OperationRejectedEvent(subject, TestReasons.Frozen) }, receiver.Rejections);
+        Assert.AreEqual(new[] { new OperationRejectedEvent(subject, TestReasons.Frozen) }, log.Rejections);
         Assert.AreEqual(10, health.Value);
     }
 
@@ -103,15 +103,15 @@ public sealed class RuleTests
         world.Rules.Add(new FrozenRule());
         var subject = OperationTests.Spawn(world, 10);
         Freeze(world, subject);
-        var receiver = new CountingReceiver();
-        Reject(world, subject, receiver, 8);
+        var counter = new EventCounter();
+        Reject(world, subject, counter, 8);
 
         var before = GC.GetAllocatedBytesForCurrentThread();
-        Reject(world, subject, receiver, 1000);
+        Reject(world, subject, counter, 1000);
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.AreEqual(0L, allocated);
-        Assert.Greater(receiver.Count, 1000);
+        Assert.Greater(counter.Count, 1000);
     }
 
     private static void Freeze(World world, SubjectId subject)
@@ -120,13 +120,13 @@ public sealed class RuleTests
         world.Execute(ref freeze);
     }
 
-    private static void Reject(World world, SubjectId subject, CountingReceiver receiver, int steps)
+    private static void Reject(World world, SubjectId subject, EventCounter counter, int steps)
     {
         for (var i = 0; i < steps; i++)
         {
             world.Schedule(new DamageOperation(subject, 1));
             world.Step();
-            world.Events.Dispatch(receiver);
+            world.Events.Dispatch(counter);
         }
     }
 }

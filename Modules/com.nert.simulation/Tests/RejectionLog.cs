@@ -3,7 +3,7 @@ using Nert.Events;
 
 namespace Nert.Simulation.Tests;
 
-internal sealed class RejectionReceiver : IEventReceiver
+internal sealed class RejectionLog : IEventReceiver
 {
     public List<OperationRejectedEvent> Rejections { get; } = [];
 

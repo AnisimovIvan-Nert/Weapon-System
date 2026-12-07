@@ -41,15 +41,15 @@ public sealed class FirearmsTests
         var pistol = fixture.SpawnPistol(1);
         fixture.Commands.Fire(pistol);
         fixture.Step();
-        fixture.Events.Dispatch(new NullReceiver());
+        fixture.Events.Dispatch(new NullEventReceiver());
 
         fixture.Commands.Fire(pistol);
         fixture.Step();
-        var receiver = new CountingReceiver<DryFiredEvent>();
-        fixture.Events.Dispatch(receiver);
+        var counter = new EventCounter<DryFiredEvent>();
+        fixture.Events.Dispatch(counter);
         var ammo = fixture.Reader.ReadAmmo(pistol);
 
-        Assert.AreEqual(1, receiver.Count);
+        Assert.AreEqual(1, counter.Count);
         Assert.AreEqual(0, ammo.Rounds);
     }
 
@@ -62,11 +62,11 @@ public sealed class FirearmsTests
 
         fixture.Commands.Fire(pistol);
         fixture.Step();
-        var receiver = new CountingReceiver<DryFiredEvent>();
-        fixture.Events.Dispatch(receiver);
+        var counter = new EventCounter<DryFiredEvent>();
+        fixture.Events.Dispatch(counter);
         var ammo = fixture.Reader.ReadAmmo(pistol);
 
-        Assert.AreEqual(1, receiver.Count);
+        Assert.AreEqual(1, counter.Count);
         Assert.AreEqual(new AmmoSnapshot(0, 0, false), ammo);
     }
 
@@ -98,11 +98,11 @@ public sealed class FirearmsTests
 
         fixture.Commands.StartReload(pistol);
         fixture.Step();
-        var receiver = new CountingReceiver<ReloadStartedEvent>();
-        fixture.Events.Dispatch(receiver);
+        var counter = new EventCounter<ReloadStartedEvent>();
+        fixture.Events.Dispatch(counter);
         var ammo = fixture.Reader.ReadAmmo(pistol);
 
-        Assert.AreEqual(0, receiver.Count);
+        Assert.AreEqual(0, counter.Count);
         Assert.IsFalse(ammo.Reloading);
     }
 
@@ -114,11 +114,11 @@ public sealed class FirearmsTests
 
         fixture.Commands.StartReload(pistol);
         fixture.Step();
-        var receiver = new CountingReceiver<ReloadStartedEvent>();
-        fixture.Events.Dispatch(receiver);
+        var counter = new EventCounter<ReloadStartedEvent>();
+        fixture.Events.Dispatch(counter);
         var ammo = fixture.Reader.ReadAmmo(pistol);
 
-        Assert.AreEqual(0, receiver.Count);
+        Assert.AreEqual(0, counter.Count);
         Assert.IsFalse(ammo.Reloading);
     }
 
@@ -215,7 +215,7 @@ public sealed class FirearmsTests
     {
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol(2);
-        fixture.Events.Dispatch(new NullReceiver());
+        fixture.Events.Dispatch(new NullEventReceiver());
         var log = new WeaponEventLog();
 
         for (var tick = 0; tick < 8; tick++)

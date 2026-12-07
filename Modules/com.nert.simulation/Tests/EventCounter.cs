@@ -2,7 +2,7 @@ using Nert.Events;
 
 namespace Nert.Simulation.Tests;
 
-internal sealed class CountingReceiver : IEventReceiver
+internal sealed class EventCounter : IEventReceiver
 {
     public int Count { get; private set; }
 

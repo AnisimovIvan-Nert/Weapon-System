@@ -29,7 +29,7 @@ public sealed class EventQueueTests
     public void Dispatch_DeliversEventsInEnqueueOrderAcrossTypes()
     {
         var queue = new EventQueue();
-        var receiver = new RecordingReceiver();
+        var log = new EventLog();
 
         queue.Enqueue(new ShotFiredEvent(Pistol, 6));
         queue.Enqueue(new AmmoChangedEvent(Magazine, 6));
@@ -37,25 +37,25 @@ public sealed class EventQueueTests
         queue.Enqueue(new ShotFiredEvent(Pistol, 5));
         queue.Enqueue(new SubjectDestroyedEvent(Magazine));
         queue.Commit();
-        queue.Dispatch(receiver);
+        queue.Dispatch(log);
 
         CollectionAssert.AreEqual(
             new[] { "r1 shot 1:6", "r1 ammo 2:6", "r2 shot 1:5", "r2 destroyed 2" },
-            receiver.Log);
+            log.Entries);
     }
 
     [Test]
     public void Dispatch_ClearsCommittedEvents()
     {
         var queue = new EventQueue();
-        var receiver = new RecordingReceiver();
+        var log = new EventLog();
         queue.Enqueue(new ShotFiredEvent(Pistol, 6));
         queue.Commit();
 
-        queue.Dispatch(receiver);
-        queue.Dispatch(receiver);
+        queue.Dispatch(log);
+        queue.Dispatch(log);
 
-        Assert.AreEqual(1, receiver.Log.Count);
+        Assert.AreEqual(1, log.Entries.Count);
         Assert.AreEqual(0, queue.CommittedCount);
         Assert.AreEqual(new Revision(1), queue.Revision);
     }
@@ -64,7 +64,7 @@ public sealed class EventQueueTests
     public void Rollback_DiscardsStagedEventsAndKeepsRevision()
     {
         var queue = new EventQueue();
-        var receiver = new RecordingReceiver();
+        var log = new EventLog();
 
         queue.Enqueue(new ShotFiredEvent(Pistol, 6));
         queue.Commit();
@@ -73,9 +73,9 @@ public sealed class EventQueueTests
         queue.Rollback();
         queue.Enqueue(new AmmoChangedEvent(Magazine, 7));
         queue.Commit();
-        queue.Dispatch(receiver);
+        queue.Dispatch(log);
 
-        CollectionAssert.AreEqual(new[] { "r1 shot 1:6", "r2 ammo 2:7" }, receiver.Log);
+        CollectionAssert.AreEqual(new[] { "r1 shot 1:6", "r2 ammo 2:7" }, log.Entries);
     }
 
     [Test]
@@ -84,7 +84,7 @@ public sealed class EventQueueTests
         var queue = new EventQueue();
         queue.Enqueue(new ShotFiredEvent(Pistol, 6));
 
-        Assert.Throws<InvalidOperationException>(() => queue.Dispatch(new RecordingReceiver()));
+        Assert.Throws<InvalidOperationException>(() => queue.Dispatch(new EventLog()));
         Assert.AreEqual(1, queue.StagedCount);
     }
 
@@ -95,7 +95,7 @@ public sealed class EventQueueTests
         queue.Enqueue(new ShotFiredEvent(Pistol, 6));
         queue.Commit();
 
-        Assert.Throws<InvalidOperationException>(() => queue.Dispatch(new ReenteringReceiver(queue)));
+        Assert.Throws<InvalidOperationException>(() => queue.Dispatch(new ReenteringEventReceiver(queue)));
         Assert.AreEqual(0, queue.CommittedCount);
         Assert.AreEqual(0, queue.StagedCount);
     }
@@ -104,15 +104,15 @@ public sealed class EventQueueTests
     public void EnqueueCommitDispatch_AfterWarmUp_DoesNotAllocate()
     {
         var queue = new EventQueue();
-        var receiver = new CountingReceiver();
-        RunFrames(queue, receiver, 8);
+        var counter = new EventCounter();
+        RunFrames(queue, counter, 8);
 
         var before = GC.GetAllocatedBytesForCurrentThread();
-        RunFrames(queue, receiver, 1000);
+        RunFrames(queue, counter, 1000);
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.AreEqual(0L, allocated);
-        Assert.AreEqual(8 * 3 + 1000 * 3, receiver.Count);
+        Assert.AreEqual(8 * 3 + 1000 * 3, counter.Count);
     }
 
     private static void RunFrames(EventQueue queue, IEventReceiver receiver, int frames)

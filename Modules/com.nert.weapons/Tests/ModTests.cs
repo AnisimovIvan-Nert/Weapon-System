@@ -32,7 +32,7 @@ public sealed class ModTests
         var compensator = fixture.AddMod(TestContent.Compensator);
         fixture.Commands.Attach(pistol, suppressor);
         fixture.Step();
-        fixture.Events.Dispatch(new NullReceiver());
+        fixture.Events.Dispatch(new NullEventReceiver());
 
         fixture.Commands.Attach(pistol, compensator);
         fixture.Step();

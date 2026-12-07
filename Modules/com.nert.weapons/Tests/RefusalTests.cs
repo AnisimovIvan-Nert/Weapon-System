@@ -15,7 +15,7 @@ public sealed class RefusalTests
         fixture.AddSpare(3);
         fixture.Commands.Fire(pistol);
         fixture.Step();
-        fixture.Events.Dispatch(new NullReceiver());
+        fixture.Events.Dispatch(new NullEventReceiver());
 
         fixture.Commands.StartReload(pistol);
         fixture.Step();
@@ -34,7 +34,7 @@ public sealed class RefusalTests
         fixture.Step();
         fixture.Commands.StartReload(pistol);
         fixture.Step();
-        fixture.Events.Dispatch(new NullReceiver());
+        fixture.Events.Dispatch(new NullEventReceiver());
 
         fixture.Commands.Fire(pistol);
         fixture.Commands.StartReload(pistol);
@@ -64,7 +64,7 @@ public sealed class RefusalTests
             fixture.AddSpare(1);
         }
 
-        fixture.Events.Dispatch(new NullReceiver());
+        fixture.Events.Dispatch(new NullEventReceiver());
 
         fixture.Commands.Detach(pistol, ModSlot.Magwell);
         fixture.Commands.Detach(pistol, ModSlot.Muzzle);
@@ -111,8 +111,8 @@ public sealed class RefusalTests
 
     private static List<(SubjectId, WeaponRefusal)> Collect(WeaponFixture fixture)
     {
-        var receiver = new RefusalReceiver();
-        fixture.Events.Dispatch(receiver);
-        return receiver.Refusals;
+        var log = new RefusalLog();
+        fixture.Events.Dispatch(log);
+        return log.Refusals;
     }
 }

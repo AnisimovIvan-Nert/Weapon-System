@@ -2,9 +2,9 @@ using System.Collections.Generic;
 
 namespace Nert.Events.Tests;
 
-internal sealed class RecordingReceiver : IEventReceiver
+internal sealed class EventLog : IEventReceiver
 {
-    public List<string> Log { get; } = [];
+    public List<string> Entries { get; } = [];
 
     public void Receive<TEvent>(Revision revision, in TEvent @event)
         where TEvent : struct, ISubjectEvent
@@ -16,11 +16,11 @@ internal sealed class RecordingReceiver : IEventReceiver
             SubjectDestroyedEvent destroyed => $"destroyed {destroyed.Target.Index}",
             _ => $"unknown {@event.Target.Index}"
         };
-        Log.Add($"r{revision.Value} {description}");
+        Entries.Add($"r{revision.Value} {description}");
     }
 }
 
-internal sealed class CountingReceiver : IEventReceiver
+internal sealed class EventCounter : IEventReceiver
 {
     public int Count { get; private set; }
 
@@ -31,7 +31,7 @@ internal sealed class CountingReceiver : IEventReceiver
     }
 }
 
-internal sealed class ReenteringReceiver(EventQueue queue) : IEventReceiver
+internal sealed class ReenteringEventReceiver(EventQueue queue) : IEventReceiver
 {
     public void Receive<TEvent>(Revision revision, in TEvent @event)
         where TEvent : struct, ISubjectEvent

@@ -120,20 +120,20 @@ public sealed class InputTests
         var target = OperationTests.Spawn(source, 1_000_000);
         var recorder = new InputRecorder(codecs, 64 * 1024);
         source.ScheduleListener = recorder;
-        var receiver = new CountingReceiver();
-        Drive(source, target, receiver, 8);
+        var counter = new EventCounter();
+        Drive(source, target, counter, 8);
 
         var before = GC.GetAllocatedBytesForCurrentThread();
-        Drive(source, target, receiver, 1000);
+        Drive(source, target, counter, 1000);
         var recording = GC.GetAllocatedBytesForCurrentThread() - before;
 
         var log = recorder.ToLog();
         var replayWorld = new World(new EventQueue());
         OperationTests.Spawn(replayWorld, 1_000_000);
         var player = new InputPlayer(log, codecs);
-        Play(replayWorld, player, receiver, 8);
+        Play(replayWorld, player, counter, 8);
         before = GC.GetAllocatedBytesForCurrentThread();
-        Play(replayWorld, player, receiver, 1000);
+        Play(replayWorld, player, counter, 1000);
         var replaying = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.AreEqual(0L, recording);
@@ -200,22 +200,22 @@ public sealed class InputTests
         return codecs;
     }
 
-    private static void Drive(World world, SubjectId target, CountingReceiver receiver, int ticks)
+    private static void Drive(World world, SubjectId target, EventCounter counter, int ticks)
     {
         for (var i = 0; i < ticks; i++)
         {
             world.Schedule(new DamageOperation(target, 1));
             world.Step();
-            world.Events.Dispatch(receiver);
+            world.Events.Dispatch(counter);
         }
     }
 
-    private static void Play(World world, InputPlayer player, CountingReceiver receiver, int ticks)
+    private static void Play(World world, InputPlayer player, EventCounter counter, int ticks)
     {
         for (var i = 0; i < ticks; i++)
         {
             player.Step(world);
-            world.Events.Dispatch(receiver);
+            world.Events.Dispatch(counter);
         }
     }
 

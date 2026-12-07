@@ -33,11 +33,11 @@ public sealed class WorldTests
 
         var subject = world.Subjects.Create();
         world.Subjects.Destroy(subject);
-        var receiver = new CountingReceiver();
-        queue.Dispatch(receiver);
+        var counter = new EventCounter();
+        queue.Dispatch(counter);
 
         Assert.AreEqual(0, queue.StagedCount);
-        Assert.AreEqual(2, receiver.Count);
+        Assert.AreEqual(2, counter.Count);
     }
 
     [Test]
@@ -89,14 +89,14 @@ public sealed class WorldTests
     {
         var queue = new EventQueue();
         var world = new World(queue);
-        var receiver = new RecordingReceiver();
+        var log = new EventLog();
 
         var subject = world.Subjects.Create();
         world.Subjects.Destroy(subject);
         queue.Commit();
-        queue.Dispatch(receiver);
+        queue.Dispatch(log);
 
-        Assert.AreEqual(new[] { $"created {subject}", $"destroyed {subject}" }, receiver.Log);
+        Assert.AreEqual(new[] { $"created {subject}", $"destroyed {subject}" }, log.Entries);
     }
 
     [Test]

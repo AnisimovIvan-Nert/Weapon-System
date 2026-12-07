@@ -3,7 +3,7 @@ using Nert.Events;
 
 namespace Nert.Weapons.Tests;
 
-internal sealed class NullReceiver : IEventReceiver
+internal sealed class NullEventReceiver : IEventReceiver
 {
     public void Receive<TEvent>(Revision revision, in TEvent @event)
         where TEvent : struct, ISubjectEvent
@@ -11,7 +11,7 @@ internal sealed class NullReceiver : IEventReceiver
     }
 }
 
-internal sealed class CountingReceiver<TCounted> : IEventReceiver
+internal sealed class EventCounter<TCounted> : IEventReceiver
     where TCounted : struct, ISubjectEvent
 {
     public int Count { get; private set; }
@@ -23,7 +23,7 @@ internal sealed class CountingReceiver<TCounted> : IEventReceiver
     }
 }
 
-internal sealed class RefusalReceiver : IEventReceiver
+internal sealed class RefusalLog : IEventReceiver
 {
     public List<(SubjectId, WeaponRefusal)> Refusals { get; } = [];
 

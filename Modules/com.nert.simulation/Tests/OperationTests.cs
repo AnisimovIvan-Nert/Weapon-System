@@ -116,11 +116,11 @@ public sealed class OperationTests
     {
         var world = new World(new EventQueue());
         var subject = Spawn(world, 1000);
-        var receiver = new CountingReceiver();
-        Cycle(world, subject, receiver, 8);
+        var counter = new EventCounter();
+        Cycle(world, subject, counter, 8);
 
         var before = GC.GetAllocatedBytesForCurrentThread();
-        Cycle(world, subject, receiver, 1000);
+        Cycle(world, subject, counter, 1000);
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.AreEqual(0L, allocated);
@@ -147,7 +147,7 @@ public sealed class OperationTests
         return string.Join(", ", parts);
     }
 
-    private static void Cycle(World world, SubjectId subject, CountingReceiver receiver, int times)
+    private static void Cycle(World world, SubjectId subject, EventCounter counter, int times)
     {
         for (var i = 0; i < times; i++)
         {
@@ -155,7 +155,7 @@ public sealed class OperationTests
             world.Execute(ref damage);
             var failed = new DamageOperation(subject, 1, Outcome.Fail);
             world.Execute(ref failed);
-            world.Events.Dispatch(receiver);
+            world.Events.Dispatch(counter);
         }
     }
 }
