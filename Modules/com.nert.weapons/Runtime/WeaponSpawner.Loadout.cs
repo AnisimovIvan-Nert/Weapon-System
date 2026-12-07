@@ -56,9 +56,9 @@ public sealed partial class WeaponSpawner
 
     private static void Check(WeaponCatalog catalog, LoadoutDefinition loadout)
     {
-        if (loadout.InventorySlots <= 0)
+        if (loadout.InventorySlots <= 0 || loadout.InventorySlots > Inventory.MaxCapacity)
         {
-            throw Invalid("needs at least one inventory slot");
+            throw Invalid($"needs 1 to {Inventory.MaxCapacity} inventory slots, not {loadout.InventorySlots}");
         }
 
         _ = catalog.Firearm(loadout.Firearm);

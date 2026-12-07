@@ -1,3 +1,4 @@
+using System.Numerics;
 using Nert.Foundation;
 using Nert.Simulation;
 
@@ -32,17 +33,17 @@ internal static class ItemQueries
             return -1;
         }
 
-        var capacity = inventories.Read(inventory).Capacity;
-        for (var slot = 0; slot < capacity; slot++)
+        var occupied = 0UL;
+        var stored = world.Components<StoredIn>();
+        for (var i = 0; i < stored.Count; i++)
         {
-            var occupant = FindInSlot(world, inventory, slot);
-            if (occupant == default)
-            {
-                return slot;
-            }
+            var place = stored.ValueAt(i);
+            if (place.Inventory == inventory) occupied |= 1UL << place.Slot;
         }
 
-        return -1;
+        var capacity = inventories.Read(inventory).Capacity;
+        var slot = BitOperations.TrailingZeroCount(~occupied);
+        return slot < capacity ? slot : -1;
     }
 
     public static SubjectId FindInSlot(WorldContext world, SubjectId inventory, int slot)

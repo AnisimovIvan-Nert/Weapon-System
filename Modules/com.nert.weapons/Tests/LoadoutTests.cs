@@ -54,6 +54,19 @@ public sealed class LoadoutTests
     }
 
     [Test]
+    public void SpawnLoadout_TooManyInventorySlots_ThrowsBeforeSpawning()
+    {
+        var fixture = new WeaponFixture();
+        var catalog = CreateCatalog();
+        var loadout = new LoadoutDefinition(Inventory.MaxCapacity + 1, TestContent.Pistol.Id, default, 0, [], []);
+
+        var error = Assert.Throws<InvalidOperationException>(() => fixture.Spawner.SpawnLoadout(catalog, loadout));
+
+        StringAssert.Contains($"not {Inventory.MaxCapacity + 1}", error.Message);
+        Assert.AreEqual(0, fixture.World.Subjects.Count);
+    }
+
+    [Test]
     public void SpawnLoadout_RoundsOverCapacity_ThrowsBeforeSpawning()
     {
         var fixture = new WeaponFixture();
