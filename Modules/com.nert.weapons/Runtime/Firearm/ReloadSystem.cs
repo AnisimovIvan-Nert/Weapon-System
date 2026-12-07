@@ -4,12 +4,12 @@ namespace Nert.Weapons;
 
 public sealed class ReloadSystem : ISystem
 {
-    public void Update(World world)
+    public void Update(WorldContext world)
     {
         var reloading = world.Components<Reloading>();
         for (var i = reloading.Count - 1; i >= 0; i--)
         {
-            if (reloading.ValueAt(i).FinishTick > world.Tick)
+            if (reloading.ValueAt(i).FinishTick > world.Time.Tick)
             {
                 continue;
             }

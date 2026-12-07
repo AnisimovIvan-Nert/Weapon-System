@@ -4,15 +4,15 @@ using Nert.Foundation;
 
 namespace Nert.Simulation;
 
-public sealed partial class ComponentStore<T> : IComponentStore
-    where T : struct
+public sealed partial class ComponentStore<TComponent> : IComponentStore
+    where TComponent : struct
 {
     private const int InitialCapacity = 16;
 
     private readonly Transaction _transaction;
     private int[] _sparse = new int[InitialCapacity];
     private SubjectId[] _subjects = new SubjectId[InitialCapacity];
-    private T[] _items = new T[InitialCapacity];
+    private TComponent[] _items = new TComponent[InitialCapacity];
     private int _count;
     private Change[] _changes = new Change[InitialCapacity];
     private int _changeCount;
@@ -24,11 +24,11 @@ public sealed partial class ComponentStore<T> : IComponentStore
 
     public int Count => _count;
 
-    public void Add(SubjectId subject, in T component)
+    public void Add(SubjectId subject, in TComponent component)
     {
         if (Find(subject) >= 0)
         {
-            throw new InvalidOperationException($"Subject {subject} already has {typeof(T).Name}");
+            throw new InvalidOperationException($"Subject {subject} already has {typeof(TComponent).Name}");
         }
 
         EnsureSparse(subject.Index);
@@ -49,13 +49,13 @@ public sealed partial class ComponentStore<T> : IComponentStore
 
     public bool Has(SubjectId subject) => Find(subject) >= 0;
 
-    public ref readonly T Read(SubjectId subject)
+    public ref readonly TComponent Read(SubjectId subject)
     {
         var dense = FindExisting(subject);
         return ref _items[dense];
     }
 
-    public ref T Write(SubjectId subject)
+    public ref TComponent Write(SubjectId subject)
     {
         var dense = FindExisting(subject);
         Record(ChangeKind.Written, subject, _items[dense], dense);
@@ -90,7 +90,7 @@ public sealed partial class ComponentStore<T> : IComponentStore
 
     public SubjectId SubjectAt(int dense) => _subjects[dense];
 
-    public ref readonly T ValueAt(int dense) => ref _items[dense];
+    public ref readonly TComponent ValueAt(int dense) => ref _items[dense];
 
     void IUndoable.UndoLast()
     {
@@ -124,8 +124,8 @@ public sealed partial class ComponentStore<T> : IComponentStore
             return 0;
         }
 
-        var comparer = EqualityComparer<T>.Default;
-        var hash = StableHash.Mix(StableHash.Seed, StableTypeKey<T>.Value);
+        var comparer = EqualityComparer<TComponent>.Default;
+        var hash = StableHash.Mix(StableHash.Seed, StableTypeKey<TComponent>.Value);
         for (var i = 0; i < _count; i++)
         {
             var subject = _subjects[i];
@@ -137,7 +137,7 @@ public sealed partial class ComponentStore<T> : IComponentStore
         return hash;
     }
 
-    private void Record(ChangeKind kind, SubjectId subject, in T value, int dense)
+    private void Record(ChangeKind kind, SubjectId subject, in TComponent value, int dense)
     {
         if (!_transaction.Active)
         {
@@ -183,7 +183,7 @@ public sealed partial class ComponentStore<T> : IComponentStore
         var dense = Find(subject);
         if (dense < 0)
         {
-            throw new KeyNotFoundException($"Subject {subject} has no {typeof(T).Name}");
+            throw new KeyNotFoundException($"Subject {subject} has no {typeof(TComponent).Name}");
         }
 
         return dense;

@@ -5,7 +5,7 @@ namespace Nert.Weapons;
 
 public readonly struct StoreItemOperation(SubjectId inventory, SubjectId item, int slot) : IOperation
 {
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
     {
         var inventories = world.Components<Inventory>();
         if (!inventories.Has(inventory))
@@ -27,7 +27,7 @@ public readonly struct StoreItemOperation(SubjectId inventory, SubjectId item, i
         return Refusals.Require(ItemQueries.IsFree(world, item), inventory, WeaponRefusal.ItemUnavailable);
     }
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         var place = new StoredIn(inventory, slot);
         world.Components<StoredIn>().Add(item, in place);

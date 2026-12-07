@@ -5,6 +5,7 @@ namespace Nert.Weapons;
 
 public sealed class Firearms(World world) : IWeaponReader
 {
+    private readonly WorldContext _context = world.Context;
     private readonly ComponentStore<Firearm> _firearms = world.Components<Firearm>();
     private readonly ComponentStore<Magazine> _magazines = world.Components<Magazine>();
     private readonly ComponentStore<InsertedMagazine> _inserted = world.Components<InsertedMagazine>();
@@ -29,7 +30,7 @@ public sealed class Firearms(World world) : IWeaponReader
 
     public SubjectId SpawnFirearm(in FirearmDefinition firearm, SubjectId inventory)
     {
-        var reloadTicks = world.MillisecondsToTicks(firearm.ReloadMilliseconds);
+        var reloadTicks = world.Time.MillisecondsToTicks(firearm.ReloadMilliseconds);
         var spawn = new SpawnFirearmOperation(reloadTicks, inventory);
         world.Execute(ref spawn);
         return spawn.Weapon;
@@ -52,7 +53,7 @@ public sealed class Firearms(World world) : IWeaponReader
 
     public Verdict Store(SubjectId inventory, SubjectId item)
     {
-        var slot = ItemQueries.FindFreeSlot(world, inventory);
+        var slot = ItemQueries.FindFreeSlot(_context, inventory);
         var store = new StoreItemOperation(inventory, item, slot);
         return world.Execute(ref store);
     }
@@ -107,9 +108,9 @@ public sealed class Firearms(World world) : IWeaponReader
 
     public int ReadCapacity(SubjectId inventory) => _inventories.Read(inventory).Capacity;
 
-    public SubjectId ReadSlot(SubjectId inventory, int slot) => ItemQueries.FindInSlot(world, inventory, slot);
+    public SubjectId ReadSlot(SubjectId inventory, int slot) => ItemQueries.FindInSlot(_context, inventory, slot);
 
-    public ItemKind ReadKind(SubjectId item) => ItemQueries.KindOf(world, item);
+    public ItemKind ReadKind(SubjectId item) => ItemQueries.KindOf(_context, item);
 
     public ModSnapshot ReadMod(SubjectId mod)
     {
@@ -117,7 +118,7 @@ public sealed class Firearms(World world) : IWeaponReader
         return new ModSnapshot(state.Content, state.Slot);
     }
 
-    public SubjectId ReadAttached(SubjectId weapon, ModSlot slot) => ItemQueries.FindAttached(world, weapon, slot);
+    public SubjectId ReadAttached(SubjectId weapon, ModSlot slot) => ItemQueries.FindAttached(_context, weapon, slot);
 
     public StatsSnapshot ReadStats(SubjectId weapon)
     {

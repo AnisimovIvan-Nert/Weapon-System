@@ -75,7 +75,7 @@ public sealed class ReplayTests
         var sink = new SessionSink();
         setup.Fixture.Events.Dispatch(new NullSink());
 
-        while (setup.Fixture.World.Tick < SessionTicks)
+        while (setup.Fixture.World.Time.Tick < SessionTicks)
         {
             player.Step(setup.Fixture.World);
             setup.Fixture.Events.Dispatch(sink);

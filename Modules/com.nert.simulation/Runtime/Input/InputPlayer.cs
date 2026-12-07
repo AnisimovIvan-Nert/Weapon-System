@@ -22,7 +22,7 @@ public sealed class InputPlayer
 
     public void ScheduleTick(World world)
     {
-        var tick = world.Tick + 1;
+        var tick = world.Time.Tick + 1;
         if (_hasNext && _nextTick < tick)
         {
             throw new InvalidOperationException($"Input for tick {_nextTick} was missed at tick {tick}");

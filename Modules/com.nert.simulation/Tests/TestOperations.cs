@@ -28,12 +28,12 @@ internal struct SpawnOperation(int health) : IOperation
 {
     public SubjectId Subject { get; private set; }
 
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
         => health > 0 ? Verdict.Accept : Verdict.Reject(default, TestReasons.InvalidHealth);
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
-        Subject = world.Create();
+        Subject = world.Subjects.Create();
         var component = new Health(health);
         world.Components<Health>().Add(Subject, in component);
         return true;
@@ -45,10 +45,10 @@ internal readonly struct DamageOperation(SubjectId target, int amount, Outcome o
     public SubjectId Target => target;
     public int Amount => amount;
 
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
         => world.Components<Health>().Has(target) ? Verdict.Accept : Verdict.Reject(target, TestReasons.NoHealth);
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         ref var health = ref world.Components<Health>().Write(target);
         health.Value -= amount;
@@ -65,17 +65,17 @@ internal readonly struct DamageOperation(SubjectId target, int amount, Outcome o
 
 internal readonly struct ReshapeOperation(SubjectId written, SubjectId removed, SubjectId destroyed, Outcome outcome) : IOperation
 {
-    public Verdict Validate(World world) => Verdict.Accept;
+    public Verdict Validate(WorldContext world) => Verdict.Accept;
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         var healths = world.Components<Health>();
-        var created = world.Create();
+        var created = world.Subjects.Create();
         var component = new Health(99);
         healths.Add(created, in component);
         healths.Write(written).Value = 0;
         healths.Remove(removed);
-        world.Destroy(destroyed);
+        world.Subjects.Destroy(destroyed);
         world.Events.Enqueue(new HealthChangedEvent(written, 0));
 
         if (outcome == Outcome.Throw)
@@ -89,10 +89,10 @@ internal readonly struct ReshapeOperation(SubjectId written, SubjectId removed, 
 
 internal readonly struct DoubleDamageOperation(SubjectId target, int amount, Outcome secondOutcome) : IOperation
 {
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
         => world.Components<Health>().Has(target) ? Verdict.Accept : Verdict.Reject(target, TestReasons.NoHealth);
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         var first = new DamageOperation(target, amount);
         world.Execute(ref first);
@@ -104,9 +104,9 @@ internal readonly struct DoubleDamageOperation(SubjectId target, int amount, Out
 
 internal readonly struct FreezeOperation(SubjectId target) : IOperation
 {
-    public Verdict Validate(World world) => Verdict.Accept;
+    public Verdict Validate(WorldContext world) => Verdict.Accept;
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         var frozen = new Frozen();
         world.Components<Frozen>().Add(target, in frozen);
@@ -116,20 +116,20 @@ internal readonly struct FreezeOperation(SubjectId target) : IOperation
 
 internal readonly struct ChainDamageOperation(SubjectId first, SubjectId second, int amount) : IOperation
 {
-    public Verdict Validate(World world) => Verdict.Accept;
+    public Verdict Validate(WorldContext world) => Verdict.Accept;
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         var firstDamage = new DamageOperation(first, amount);
         var firstVerdict = world.Execute(ref firstDamage);
-        if (!firstVerdict.Accepted)
+        if (!firstVerdict.IsAccepted)
         {
             return false;
         }
 
         var secondDamage = new DamageOperation(second, amount);
         var secondVerdict = world.Execute(ref secondDamage);
-        return secondVerdict.Accepted;
+        return secondVerdict.IsAccepted;
     }
 }
 
@@ -137,7 +137,7 @@ internal sealed class FrozenRule : IRule<DamageOperation>
 {
     public int Checks { get; private set; }
 
-    public Verdict Check(World world, in DamageOperation operation)
+    public Verdict Check(WorldContext world, in DamageOperation operation)
     {
         Checks++;
         var frozen = world.Components<Frozen>().Has(operation.Target);
@@ -149,7 +149,7 @@ internal sealed class CountingValidation : IRule<DamageOperation>
 {
     public int Checks { get; private set; }
 
-    public Verdict Check(World world, in DamageOperation operation)
+    public Verdict Check(WorldContext world, in DamageOperation operation)
     {
         Checks++;
         return Verdict.Accept;
@@ -176,9 +176,9 @@ internal sealed class EchoSystem : ISystem
 {
     public SubjectId Target { get; set; }
 
-    public void Update(World world)
+    public void Update(WorldContext world)
     {
-        if (world.Tick % 2 == 0) world.Schedule(new DamageOperation(Target, 1));
+        if (world.Time.Tick % 2 == 0) world.Schedule(new DamageOperation(Target, 1));
     }
 }
 
@@ -187,16 +187,16 @@ internal sealed class TickRecorder : ISystem
     public List<string> Log { get; } = [];
     public SubjectId Watched { get; set; }
 
-    public void Update(World world)
+    public void Update(WorldContext world)
     {
         var health = world.Components<Health>().Read(Watched);
-        Log.Add($"tick {world.Tick} health {health.Value}");
+        Log.Add($"tick {world.Time.Tick} health {health.Value}");
     }
 }
 
 internal sealed class RegenerationSystem : ISystem
 {
-    public void Update(World world)
+    public void Update(WorldContext world)
     {
         var healths = world.Components<Health>();
         for (var i = healths.Count - 1; i >= 0; i--)

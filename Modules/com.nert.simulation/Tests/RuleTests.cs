@@ -10,8 +10,8 @@ public sealed class RuleTests
     public void Rule_RejectsBeforeValidate()
     {
         var world = new World(new EventQueue());
-        world.AddRule(new FrozenRule());
-        var subject = world.Create();
+        world.Rules.Add(new FrozenRule());
+        var subject = world.Subjects.Create();
         Freeze(world, subject);
 
         var damage = new DamageOperation(subject, 1);
@@ -26,8 +26,8 @@ public sealed class RuleTests
         var world = new World(new EventQueue());
         var frozenRule = new FrozenRule();
         var counting = new CountingValidation();
-        world.AddRule(frozenRule);
-        world.AddRule(counting);
+        world.Rules.Add(frozenRule);
+        world.Rules.Add(counting);
         var subject = OperationTests.Spawn(world, 10);
         Freeze(world, subject);
 
@@ -43,7 +43,7 @@ public sealed class RuleTests
     {
         var queue = new EventQueue();
         var world = new World(queue);
-        world.AddRule(new FrozenRule());
+        world.Rules.Add(new FrozenRule());
         var subject = OperationTests.Spawn(world, 10);
         Freeze(world, subject);
         var committed = queue.CommittedCount;
@@ -60,7 +60,7 @@ public sealed class RuleTests
     {
         var queue = new EventQueue();
         var world = new World(queue);
-        world.AddRule(new FrozenRule());
+        world.Rules.Add(new FrozenRule());
         var subject = OperationTests.Spawn(world, 10);
         Freeze(world, subject);
         queue.Dispatch(new CountingSink());
@@ -80,7 +80,7 @@ public sealed class RuleTests
     {
         var queue = new EventQueue();
         var world = new World(queue);
-        world.AddRule(new FrozenRule());
+        world.Rules.Add(new FrozenRule());
         var first = OperationTests.Spawn(world, 10);
         var second = OperationTests.Spawn(world, 10);
         Freeze(world, second);
@@ -100,7 +100,7 @@ public sealed class RuleTests
     {
         var queue = new EventQueue();
         var world = new World(queue);
-        world.AddRule(new FrozenRule());
+        world.Rules.Add(new FrozenRule());
         var subject = OperationTests.Spawn(world, 10);
         Freeze(world, subject);
         var sink = new CountingSink();

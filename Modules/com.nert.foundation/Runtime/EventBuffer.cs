@@ -8,15 +8,15 @@ internal interface IEventBuffer
     void TruncateTo(int count);
 }
 
-internal sealed class EventBuffer<T> : IEventBuffer
-    where T : struct, ISubjectEvent
+internal sealed class EventBuffer<TEvent> : IEventBuffer
+    where TEvent : struct, ISubjectEvent
 {
     private const int InitialCapacity = 4;
 
-    private T[] _items = new T[InitialCapacity];
+    private TEvent[] _items = new TEvent[InitialCapacity];
     private int _count;
 
-    public int Add(in T item)
+    public int Add(in TEvent item)
     {
         if (_count == _items.Length)
         {

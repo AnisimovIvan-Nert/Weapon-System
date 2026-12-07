@@ -50,7 +50,7 @@ public sealed class LoadoutTests
         var error = Assert.Throws<InvalidOperationException>(() => fixture.Firearms.SpawnLoadout(catalog, loadout));
 
         StringAssert.Contains("Muzzle", error.Message);
-        Assert.AreEqual(0, fixture.World.Count);
+        Assert.AreEqual(0, fixture.World.Subjects.Count);
     }
 
     [Test]
@@ -63,7 +63,7 @@ public sealed class LoadoutTests
         var error = Assert.Throws<InvalidOperationException>(() => fixture.Firearms.SpawnLoadout(catalog, loadout));
 
         StringAssert.Contains("8 rounds into Standard", error.Message);
-        Assert.AreEqual(0, fixture.World.Count);
+        Assert.AreEqual(0, fixture.World.Subjects.Count);
     }
 
     [Test]
@@ -76,7 +76,7 @@ public sealed class LoadoutTests
         var error = Assert.Throws<InvalidOperationException>(() => fixture.Firearms.SpawnLoadout(catalog, loadout));
 
         StringAssert.Contains("stores Pistol", error.Message);
-        Assert.AreEqual(0, fixture.World.Count);
+        Assert.AreEqual(0, fixture.World.Subjects.Count);
     }
 
     private static WeaponCatalog CreateCatalog()

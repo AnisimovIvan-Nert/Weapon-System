@@ -74,7 +74,7 @@ public sealed class WeaponSandbox : SimulationHost
 
     private void BuildSimulation()
     {
-        World.AddSystem(new ReloadSystem());
+        World.Systems.Add(new ReloadSystem());
         WeaponRules.Register(World);
         _firearms = new Firearms(World);
         WeaponModels.Register(Models, _firearms);
@@ -150,7 +150,7 @@ public sealed class WeaponSandbox : SimulationHost
         AddWindow(toggles, "Inventory", new InventoryWindow(Models, _inventory, _catalog));
         AddWindow(toggles, "Effects", new EffectsLogWindow(Models, _pistol, _catalog));
         AddWindow(toggles, "Mods", new ModsWindow(Models, _pistol, _catalog));
-        AddWindow(toggles, "Stats", new StatsWindow(Models, _pistol, World.TicksPerSecond));
+        AddWindow(toggles, "Stats", new StatsWindow(Models, _pistol, World.Time.TicksPerSecond));
 
         _modelCount = new Label();
         _modelCount.AddToClassList("sandbox__models");
@@ -197,7 +197,7 @@ public sealed class WeaponSandbox : SimulationHost
     private void Stop()
     {
         _log = _recorder.ToLog();
-        _endTick = World.Tick;
+        _endTick = World.Time.Tick;
         _endDigest = World.Digest();
         World.ScheduleListener = null;
         _recorder = null;
@@ -215,7 +215,7 @@ public sealed class WeaponSandbox : SimulationHost
 
     private void FinishReplayAtEnd()
     {
-        if (World.Tick < _endTick)
+        if (World.Time.Tick < _endTick)
         {
             return;
         }
@@ -247,12 +247,12 @@ public sealed class WeaponSandbox : SimulationHost
 
     private void ShowSessionProgress()
     {
-        if (_shownTick == World.Tick)
+        if (_shownTick == World.Time.Tick)
         {
             return;
         }
 
-        _shownTick = World.Tick;
+        _shownTick = World.Time.Tick;
         if (_recorder != null) _session.text = $"Recording {_shownTick} ticks";
         else if (Replaying) _session.text = $"Replaying {_shownTick} / {_endTick}";
     }

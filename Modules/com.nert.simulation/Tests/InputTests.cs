@@ -51,7 +51,7 @@ public sealed class InputTests
     {
         var world = new World(new EventQueue());
         var subject = OperationTests.Spawn(world, 100);
-        world.AddSystem(new EchoSystem { Target = subject });
+        world.Systems.Add(new EchoSystem { Target = subject });
         var recorder = new InputRecorder(CreateCodecs());
         world.ScheduleListener = recorder;
 
@@ -145,7 +145,7 @@ public sealed class InputTests
 
         var log = recorder.ToLog();
         var state = world.Digest();
-        return new Session(log, world.Tick, digest.Value, state);
+        return new Session(log, world.Time.Tick, digest.Value, state);
     }
 
     private static Session Replay(InputLog log, long ticks)
@@ -154,20 +154,20 @@ public sealed class InputTests
         var player = new InputPlayer(log, CreateCodecs());
         var digest = new EventDigest();
 
-        while (world.Tick < ticks)
+        while (world.Time.Tick < ticks)
         {
             player.Step(world);
             world.Events.Dispatch(digest);
         }
 
         var state = world.Digest();
-        return new Session(log, world.Tick, digest.Value, state);
+        return new Session(log, world.Time.Tick, digest.Value, state);
     }
 
     private static World CreateWorld(out SubjectId first, out SubjectId second)
     {
         var world = new World(new EventQueue());
-        world.AddSystem(new RegenerationSystem());
+        world.Systems.Add(new RegenerationSystem());
         first = OperationTests.Spawn(world, 10);
         second = OperationTests.Spawn(world, 20);
         return world;

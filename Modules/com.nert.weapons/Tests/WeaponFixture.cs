@@ -15,7 +15,7 @@ internal sealed class WeaponFixture
     {
         Events = new EventQueue();
         World = new World(Events);
-        World.AddSystem(new ReloadSystem());
+        World.Systems.Add(new ReloadSystem());
         WeaponRules.Register(World);
         Firearms = new Firearms(World);
         Models = new ModelRegistry(Events);

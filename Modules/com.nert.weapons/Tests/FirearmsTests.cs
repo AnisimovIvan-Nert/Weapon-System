@@ -179,7 +179,7 @@ public sealed class FirearmsTests
 
         fixture.Firearms.Despawn(pistol);
         fixture.Step();
-        var alive = fixture.World.IsAlive(pistol);
+        var alive = fixture.World.Subjects.IsAlive(pistol);
         var magazines = fixture.World.Components<Magazine>();
         var inserted = fixture.World.Components<InsertedMagazine>();
         var firearms = fixture.World.Components<Firearm>();
@@ -191,7 +191,7 @@ public sealed class FirearmsTests
         Assert.AreEqual(0, inserted.Count);
         Assert.AreEqual(0, firearms.Count);
         Assert.AreEqual(0, reloading.Count);
-        Assert.IsTrue(stored.Accepted);
+        Assert.IsTrue(stored.IsAccepted);
     }
 
     [Test]

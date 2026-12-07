@@ -19,13 +19,13 @@ internal sealed class RuleSet<TOperation> : RuleSet
         _rules = rules;
     }
 
-    public Verdict Check(World world, in TOperation operation)
+    public Verdict Check(WorldContext world, in TOperation operation)
     {
         var rules = _rules;
         for (var i = 0; i < rules.Length; i++)
         {
             var verdict = rules[i].Check(world, in operation);
-            if (!verdict.Accepted)
+            if (!verdict.IsAccepted)
             {
                 return verdict;
             }

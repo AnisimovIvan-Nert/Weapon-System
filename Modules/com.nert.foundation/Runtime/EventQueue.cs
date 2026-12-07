@@ -16,12 +16,12 @@ public sealed partial class EventQueue
     public int CommittedCount => _committedCount;
     public int StagedCount => _entryCount - _committedCount;
 
-    public void Enqueue<T>(in T @event)
-        where T : struct, ISubjectEvent
+    public void Enqueue<TEvent>(in TEvent @event)
+        where TEvent : struct, ISubjectEvent
     {
         EnsureNotDispatching();
 
-        var buffer = GetBuffer<T>();
+        var buffer = GetBuffer<TEvent>();
         var index = buffer.Add(in @event);
 
         if (_entryCount == _entries.Length)
@@ -80,19 +80,19 @@ public sealed partial class EventQueue
         }
     }
 
-    private EventBuffer<T> GetBuffer<T>()
-        where T : struct, ISubjectEvent
+    private EventBuffer<TEvent> GetBuffer<TEvent>()
+        where TEvent : struct, ISubjectEvent
     {
-        var id = EventTypeId<T>.Value;
+        var id = TypeIndex<ISubjectEvent, TEvent>.Value;
         if (id >= _buffers.Length)
         {
             var capacity = Math.Max(id + 1, _buffers.Length * 2);
             Array.Resize(ref _buffers, capacity);
         }
 
-        if (_buffers[id] is EventBuffer<T> buffer) return buffer;
+        if (_buffers[id] is EventBuffer<TEvent> buffer) return buffer;
 
-        buffer = new EventBuffer<T>();
+        buffer = new EventBuffer<TEvent>();
         _buffers[id] = buffer;
 
         return buffer;

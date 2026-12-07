@@ -7,7 +7,7 @@ public readonly struct InsertMagazineOperation(SubjectId weapon, SubjectId magaz
 {
     public SubjectId Weapon => weapon;
 
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
     {
         if (!world.Components<Firearm>().Has(weapon))
         {
@@ -23,7 +23,7 @@ public readonly struct InsertMagazineOperation(SubjectId weapon, SubjectId magaz
         return Refusals.Require(available, weapon, WeaponRefusal.ItemUnavailable);
     }
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         var inserted = new InsertedMagazine(magazine);
         world.Components<InsertedMagazine>().Add(weapon, in inserted);

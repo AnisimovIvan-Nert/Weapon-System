@@ -11,31 +11,31 @@ public sealed class WorldTests
     {
         var world = new World(new EventQueue());
 
-        var first = world.Create();
-        var second = world.Create();
+        var first = world.Subjects.Create();
+        var second = world.Subjects.Create();
 
-        var firstAlive = world.IsAlive(first);
-        var secondAlive = world.IsAlive(second);
-        var defaultAlive = world.IsAlive(default);
+        var firstAlive = world.Subjects.IsAlive(first);
+        var secondAlive = world.Subjects.IsAlive(second);
+        var defaultAlive = world.Subjects.IsAlive(default);
 
         Assert.AreNotEqual(first, second);
         Assert.IsTrue(firstAlive);
         Assert.IsTrue(secondAlive);
         Assert.IsFalse(defaultAlive);
-        Assert.AreEqual(2, world.Count);
+        Assert.AreEqual(2, world.Subjects.Count);
     }
 
     [Test]
     public void Destroy_ReusesIndexWithNewGeneration()
     {
         var world = new World(new EventQueue());
-        var first = world.Create();
+        var first = world.Subjects.Create();
 
-        world.Destroy(first);
-        var reused = world.Create();
+        world.Subjects.Destroy(first);
+        var reused = world.Subjects.Create();
 
-        var firstAlive = world.IsAlive(first);
-        var reusedAlive = world.IsAlive(reused);
+        var firstAlive = world.Subjects.IsAlive(first);
+        var reusedAlive = world.Subjects.IsAlive(reused);
 
         Assert.IsFalse(firstAlive);
         Assert.IsTrue(reusedAlive);
@@ -48,10 +48,10 @@ public sealed class WorldTests
     {
         var world = new World(new EventQueue());
         var health = world.Components<int>();
-        var subject = world.Create();
+        var subject = world.Subjects.Create();
         health.Add(subject, 100);
 
-        world.Destroy(subject);
+        world.Subjects.Destroy(subject);
 
         var hasHealth = health.Has(subject);
 
@@ -63,10 +63,10 @@ public sealed class WorldTests
     public void Destroy_DeadSubject_Throws()
     {
         var world = new World(new EventQueue());
-        var subject = world.Create();
-        world.Destroy(subject);
+        var subject = world.Subjects.Create();
+        world.Subjects.Destroy(subject);
 
-        Assert.Throws<InvalidOperationException>(() => world.Destroy(subject));
+        Assert.Throws<InvalidOperationException>(() => world.Subjects.Destroy(subject));
     }
 
     [Test]
@@ -76,8 +76,8 @@ public sealed class WorldTests
         var world = new World(queue);
         var sink = new RecordingSink();
 
-        var subject = world.Create();
-        world.Destroy(subject);
+        var subject = world.Subjects.Create();
+        world.Subjects.Destroy(subject);
         queue.Commit();
         queue.Dispatch(sink);
 

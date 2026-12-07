@@ -7,7 +7,7 @@ public readonly struct EjectMagazineOperation(SubjectId weapon) : IOperation, IW
 {
     public SubjectId Weapon => weapon;
 
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
     {
         var sources = world.Components<AmmoSource>();
         if (!sources.Has(weapon))
@@ -25,7 +25,7 @@ public readonly struct EjectMagazineOperation(SubjectId weapon) : IOperation, IW
         return Refusals.Require(hasRoom, weapon, WeaponRefusal.InventoryFull);
     }
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         var inserted = world.Components<InsertedMagazine>();
         var magazine = inserted.Read(weapon).Magazine;
@@ -37,6 +37,6 @@ public readonly struct EjectMagazineOperation(SubjectId weapon) : IOperation, IW
         world.Events.Enqueue(new MagazineEjectedEvent(weapon, magazine, rounds));
         var store = new StoreItemOperation(inventory, magazine, slot);
         var stored = world.Execute(ref store);
-        return stored.Accepted;
+        return stored.IsAccepted;
     }
 }

@@ -5,7 +5,7 @@ namespace Nert.Weapons;
 
 internal static class ItemQueries
 {
-    public static ItemKind KindOf(World world, SubjectId item)
+    public static ItemKind KindOf(WorldContext world, SubjectId item)
     {
         if (world.Components<Magazine>().Has(item))
         {
@@ -15,7 +15,7 @@ internal static class ItemQueries
         return world.Components<Mod>().Has(item) ? ItemKind.Mod : ItemKind.None;
     }
 
-    public static bool IsFree(World world, SubjectId item)
+    public static bool IsFree(WorldContext world, SubjectId item)
     {
         var kind = KindOf(world, item);
         if (kind == ItemKind.None || world.Components<StoredIn>().Has(item) || world.Components<AttachedTo>().Has(item))
@@ -35,7 +35,7 @@ internal static class ItemQueries
         return true;
     }
 
-    public static int FindFreeSlot(World world, SubjectId inventory)
+    public static int FindFreeSlot(WorldContext world, SubjectId inventory)
     {
         var inventories = world.Components<Inventory>();
         if (!inventories.Has(inventory))
@@ -56,7 +56,7 @@ internal static class ItemQueries
         return -1;
     }
 
-    public static SubjectId FindInSlot(World world, SubjectId inventory, int slot)
+    public static SubjectId FindInSlot(WorldContext world, SubjectId inventory, int slot)
     {
         var stored = world.Components<StoredIn>();
         for (var i = 0; i < stored.Count; i++)
@@ -71,7 +71,7 @@ internal static class ItemQueries
         return default;
     }
 
-    public static SubjectId FindAttached(World world, SubjectId weapon, ModSlot slot)
+    public static SubjectId FindAttached(WorldContext world, SubjectId weapon, ModSlot slot)
     {
         var attached = world.Components<AttachedTo>();
         for (var i = 0; i < attached.Count; i++)
@@ -86,7 +86,7 @@ internal static class ItemQueries
         return default;
     }
 
-    public static bool TryFindReplacement(World world, SubjectId weapon, out SubjectId magazine)
+    public static bool TryFindReplacement(WorldContext world, SubjectId weapon, out SubjectId magazine)
     {
         magazine = default;
         var sources = world.Components<AmmoSource>();
@@ -125,7 +125,7 @@ internal static class ItemQueries
         return magazine != default;
     }
 
-    private static int InsertedRounds(World world, SubjectId weapon)
+    private static int InsertedRounds(WorldContext world, SubjectId weapon)
     {
         var inserted = world.Components<InsertedMagazine>();
         if (!inserted.Has(weapon))

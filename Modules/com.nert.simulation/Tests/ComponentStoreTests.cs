@@ -12,7 +12,7 @@ public sealed class ComponentStoreTests
     {
         var world = new World(new EventQueue());
         var store = world.Components<int>();
-        var subject = world.Create();
+        var subject = world.Subjects.Create();
         store.Add(subject, 7);
 
         store.Write(subject)--;
@@ -26,9 +26,9 @@ public sealed class ComponentStoreTests
     {
         var world = new World(new EventQueue());
         var store = world.Components<int>();
-        var first = world.Create();
-        var second = world.Create();
-        var third = world.Create();
+        var first = world.Subjects.Create();
+        var second = world.Subjects.Create();
+        var third = world.Subjects.Create();
         store.Add(first, 1);
         store.Add(second, 2);
         store.Add(third, 3);
@@ -50,9 +50,9 @@ public sealed class ComponentStoreTests
     {
         var world = new World(new EventQueue());
         var store = world.Components<int>();
-        var stale = world.Create();
-        world.Destroy(stale);
-        var fresh = world.Create();
+        var stale = world.Subjects.Create();
+        world.Subjects.Destroy(stale);
+        var fresh = world.Subjects.Create();
         store.Add(fresh, 1);
 
         var hasStale = store.Has(stale);
@@ -66,7 +66,7 @@ public sealed class ComponentStoreTests
     {
         var world = new World(new EventQueue());
         var store = world.Components<int>();
-        var subject = world.Create();
+        var subject = world.Subjects.Create();
         store.Add(subject, 1);
 
         Assert.Throws<InvalidOperationException>(() => store.Add(subject, 2));
@@ -77,7 +77,7 @@ public sealed class ComponentStoreTests
     {
         var world = new World(new EventQueue());
         var store = world.Components<int>();
-        var subject = world.Create();
+        var subject = world.Subjects.Create();
         Cycle(store, subject, 8);
 
         var before = GC.GetAllocatedBytesForCurrentThread();

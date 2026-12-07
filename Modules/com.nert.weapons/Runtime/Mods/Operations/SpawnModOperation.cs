@@ -7,15 +7,15 @@ public struct SpawnModOperation(ModDefinition definition) : IOperation
 {
     public SubjectId Mod { get; private set; }
 
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
     {
         var valid = definition.Id != default && definition.Slot is >= ModSlot.Muzzle and <= ModSlot.Magwell && definition.ReloadPercent >= 0;
         return Refusals.Require(valid, default, WeaponRefusal.InvalidArgument);
     }
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
-        Mod = world.Create();
+        Mod = world.Subjects.Create();
         var mod = new Mod(definition.Id, definition.Slot);
         world.Components<Mod>().Add(Mod, in mod);
 

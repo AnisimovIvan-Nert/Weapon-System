@@ -112,7 +112,7 @@ internal static class LoadoutSpawner
 
     private static void Accept(Verdict verdict, WeaponCatalog catalog, ContentId content, string action)
     {
-        if (!verdict.Accepted)
+        if (!verdict.IsAccepted)
         {
             var name = catalog.NameOf(content);
             throw Invalid($"could not {action} {name}: reason {verdict.Reason}");

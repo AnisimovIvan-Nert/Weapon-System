@@ -8,15 +8,15 @@ internal interface IOperationBuffer
     void Clear();
 }
 
-internal sealed class OperationBuffer<T> : IOperationBuffer
-    where T : struct, IOperation
+internal sealed class OperationBuffer<TOperation> : IOperationBuffer
+    where TOperation : struct, IOperation
 {
     private const int InitialCapacity = 8;
 
-    private T[] _items = new T[InitialCapacity];
+    private TOperation[] _items = new TOperation[InitialCapacity];
     private int _count;
 
-    public int Add(in T operation)
+    public int Add(in TOperation operation)
     {
         if (_count == _items.Length)
         {

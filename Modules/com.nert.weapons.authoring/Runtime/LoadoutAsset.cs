@@ -63,7 +63,7 @@ public sealed partial class LoadoutAsset : ScriptableObject
         if (added.Add(asset)) asset.AddTo(catalog);
     }
 
-    private T Require<T>(T asset, string role)
-        where T : ContentAsset
+    private TAsset Require<TAsset>(TAsset asset, string role)
+        where TAsset : ContentAsset
         => asset != null ? asset : throw new InvalidOperationException($"Loadout {name} has an empty {role} reference");
 }

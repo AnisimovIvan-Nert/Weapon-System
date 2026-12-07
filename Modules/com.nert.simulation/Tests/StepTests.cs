@@ -32,14 +32,14 @@ public sealed class StepTests
         var world = new World(new EventQueue());
         var subject = OperationTests.Spawn(world, 10);
         var recorder = new TickRecorder { Watched = subject };
-        world.AddSystem(new RegenerationSystem());
-        world.AddSystem(recorder);
+        world.Systems.Add(new RegenerationSystem());
+        world.Systems.Add(recorder);
 
         world.Schedule(new DamageOperation(subject, 5));
         world.Step();
         world.Step();
 
-        Assert.AreEqual(2L, world.Tick);
+        Assert.AreEqual(2L, world.Time.Tick);
         Assert.AreEqual(new[] { "tick 1 health 6", "tick 2 health 7" }, recorder.Log);
     }
 
@@ -74,7 +74,7 @@ public sealed class StepTests
     {
         var world = new World(new EventQueue());
         var subject = OperationTests.Spawn(world, 10);
-        world.AddSystem(new RegenerationSystem());
+        world.Systems.Add(new RegenerationSystem());
         var sink = new CountingSink();
         Steps(world, subject, sink, 8);
 
@@ -89,7 +89,7 @@ public sealed class StepTests
     {
         var queue = new EventQueue();
         var world = new World(queue);
-        world.AddSystem(new RegenerationSystem());
+        world.Systems.Add(new RegenerationSystem());
         var first = OperationTests.Spawn(world, 10);
         var second = OperationTests.Spawn(world, 20);
         var sink = new RecordingSink();

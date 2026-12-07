@@ -7,10 +7,10 @@ public readonly struct FireOperation(SubjectId weapon) : IOperation, IWeaponActi
 {
     public SubjectId Weapon => weapon;
 
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
         => Refusals.Require(world.Components<Firearm>().Has(weapon), weapon, WeaponRefusal.NotFirearm);
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         var inserted = world.Components<InsertedMagazine>();
         var magazines = world.Components<Magazine>();

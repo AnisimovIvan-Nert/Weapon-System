@@ -83,9 +83,9 @@ public abstract partial class Model(SubjectId subject) : IAspect
         OnReleased();
     }
 
-    protected void Set<T>(ref T field, T value)
+    protected void Set<TValue>(ref TValue field, TValue value)
     {
-        if (EqualityComparer<T>.Default.Equals(field, value))
+        if (EqualityComparer<TValue>.Default.Equals(field, value))
         {
             return;
         }

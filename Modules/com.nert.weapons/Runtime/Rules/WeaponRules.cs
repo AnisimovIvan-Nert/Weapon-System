@@ -6,9 +6,9 @@ public static class WeaponRules
 {
     public static void Register(World world)
     {
-        world.AddRule(new ReloadLock<FireOperation>());
-        world.AddRule(new ReloadLock<StartReloadOperation>());
-        world.AddRule(new ReloadLock<AttachModOperation>());
-        world.AddRule(new ReloadLock<DetachModOperation>());
+        world.Rules.Add(new ReloadLock<FireOperation>());
+        world.Rules.Add(new ReloadLock<StartReloadOperation>());
+        world.Rules.Add(new ReloadLock<AttachModOperation>());
+        world.Rules.Add(new ReloadLock<DetachModOperation>());
     }
 }

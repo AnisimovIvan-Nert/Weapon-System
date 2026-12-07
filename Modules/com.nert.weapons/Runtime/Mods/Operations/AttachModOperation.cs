@@ -8,7 +8,7 @@ public readonly struct AttachModOperation(SubjectId weapon, SubjectId mod) : IOp
     public SubjectId Weapon => weapon;
     public SubjectId Mod => mod;
 
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
     {
         var mods = world.Components<Mod>();
         var sources = world.Components<AmmoSource>();
@@ -37,14 +37,14 @@ public readonly struct AttachModOperation(SubjectId weapon, SubjectId mod) : IOp
         return Refusals.Require(hasRoom, weapon, WeaponRefusal.InventoryFull);
     }
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         var state = world.Components<Mod>().Read(mod);
         if (world.Components<StoredIn>().Has(mod))
         {
             var take = new TakeItemOperation(mod);
             var taken = world.Execute(ref take);
-            if (!taken.Accepted)
+            if (!taken.IsAccepted)
             {
                 return false;
             }
@@ -55,7 +55,7 @@ public readonly struct AttachModOperation(SubjectId weapon, SubjectId mod) : IOp
         {
             var detach = new DetachModOperation(weapon, state.Slot);
             var detached = world.Execute(ref detach);
-            if (!detached.Accepted)
+            if (!detached.IsAccepted)
             {
                 return false;
             }

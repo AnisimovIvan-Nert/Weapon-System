@@ -8,7 +8,7 @@ internal static class WeaponStatsRules
 {
     public const int MaxReloadPercent = 90;
 
-    public static void Update(World world, SubjectId weapon)
+    public static void Update(WorldContext world, SubjectId weapon)
     {
         var firearm = world.Components<Firearm>().Read(weapon);
         var attached = world.Components<AttachedTo>();

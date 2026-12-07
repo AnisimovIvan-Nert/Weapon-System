@@ -8,7 +8,7 @@ public readonly struct DetachModOperation(SubjectId weapon, ModSlot slot) : IOpe
     public SubjectId Weapon => weapon;
     public ModSlot Slot => slot;
 
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
     {
         var sources = world.Components<AmmoSource>();
         if (!sources.Has(weapon))
@@ -27,7 +27,7 @@ public readonly struct DetachModOperation(SubjectId weapon, ModSlot slot) : IOpe
         return Refusals.Require(hasRoom, weapon, WeaponRefusal.InventoryFull);
     }
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         var mod = ItemQueries.FindAttached(world, weapon, slot);
         var content = world.Components<Mod>().Read(mod).Content;
@@ -39,6 +39,6 @@ public readonly struct DetachModOperation(SubjectId weapon, ModSlot slot) : IOpe
         WeaponStatsRules.Update(world, weapon);
         var store = new StoreItemOperation(inventory, mod, inventorySlot);
         var stored = world.Execute(ref store);
-        return stored.Accepted;
+        return stored.IsAccepted;
     }
 }

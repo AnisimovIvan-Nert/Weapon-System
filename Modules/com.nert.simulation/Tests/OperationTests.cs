@@ -18,7 +18,7 @@ public sealed class OperationTests
         var verdict = world.Execute(ref damage);
         var health = world.Components<Health>().Read(subject);
 
-        Assert.IsTrue(verdict.Accepted);
+        Assert.IsTrue(verdict.IsAccepted);
         Assert.AreEqual(7, health.Value);
         Assert.AreEqual(0, queue.StagedCount);
         Assert.AreEqual(2, queue.CommittedCount);
@@ -67,7 +67,7 @@ public sealed class OperationTests
         }
 
         var after = Snapshot(world);
-        var thirdAlive = world.IsAlive(third);
+        var thirdAlive = world.Subjects.IsAlive(third);
         Assert.AreEqual(before, after);
         Assert.IsTrue(thirdAlive);
         Assert.AreEqual(revision, queue.Revision);
@@ -136,7 +136,7 @@ public sealed class OperationTests
     private static string Snapshot(World world)
     {
         var healths = world.Components<Health>();
-        var parts = new List<string> { $"count {world.Count}" };
+        var parts = new List<string> { $"count {world.Subjects.Count}" };
         for (var i = 0; i < healths.Count; i++)
         {
             var subject = healths.SubjectAt(i);

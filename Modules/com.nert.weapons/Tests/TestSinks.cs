@@ -11,15 +11,15 @@ internal sealed class NullSink : IEventSink
     }
 }
 
-internal sealed class CountingSink<T> : IEventSink
-    where T : struct, ISubjectEvent
+internal sealed class CountingSink<TCounted> : IEventSink
+    where TCounted : struct, ISubjectEvent
 {
     public int Count { get; private set; }
 
     public void Receive<TEvent>(Revision revision, in TEvent @event)
         where TEvent : struct, ISubjectEvent
     {
-        if (@event is T) Count++;
+        if (@event is TCounted) Count++;
     }
 }
 

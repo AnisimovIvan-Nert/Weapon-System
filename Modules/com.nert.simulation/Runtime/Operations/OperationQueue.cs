@@ -1,4 +1,5 @@
 using System;
+using Nert.Foundation;
 
 namespace Nert.Simulation;
 
@@ -10,10 +11,10 @@ internal sealed partial class OperationQueue
     private Entry[] _entries = new Entry[InitialCapacity];
     private int _count;
 
-    public void Add<T>(in T operation)
-        where T : struct, IOperation
+    public void Add<TOperation>(in TOperation operation)
+        where TOperation : struct, IOperation
     {
-        var buffer = GetBuffer<T>();
+        var buffer = GetBuffer<TOperation>();
         var index = buffer.Add(in operation);
 
         if (_count == _entries.Length)
@@ -40,19 +41,19 @@ internal sealed partial class OperationQueue
         }
     }
 
-    private OperationBuffer<T> GetBuffer<T>()
-        where T : struct, IOperation
+    private OperationBuffer<TOperation> GetBuffer<TOperation>()
+        where TOperation : struct, IOperation
     {
-        var id = TypeIndex<IOperation, T>.Value;
+        var id = TypeIndex<IOperation, TOperation>.Value;
         if (id >= _buffers.Length)
         {
             var capacity = Math.Max(id + 1, _buffers.Length * 2);
             Array.Resize(ref _buffers, capacity);
         }
 
-        if (_buffers[id] is OperationBuffer<T> buffer) return buffer;
+        if (_buffers[id] is OperationBuffer<TOperation> buffer) return buffer;
 
-        buffer = new OperationBuffer<T>();
+        buffer = new OperationBuffer<TOperation>();
         _buffers[id] = buffer;
         return buffer;
     }

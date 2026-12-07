@@ -165,6 +165,6 @@ public sealed class ModTests
         var stored = fixture.Firearms.Store(fixture.Inventory, funnel);
 
         Assert.AreEqual(0, attached.Count);
-        Assert.IsTrue(stored.Accepted);
+        Assert.IsTrue(stored.IsAccepted);
     }
 }

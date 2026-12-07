@@ -7,10 +7,10 @@ public readonly struct FinishReloadOperation(SubjectId weapon) : IOperation, IWe
 {
     public SubjectId Weapon => weapon;
 
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
         => Refusals.Require(world.Components<Reloading>().Has(weapon), weapon, WeaponRefusal.NotReloading);
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         world.Components<Reloading>().Remove(weapon);
         if (ItemQueries.TryFindReplacement(world, weapon, out var magazine) && !Swap(world, magazine))
@@ -22,11 +22,11 @@ public readonly struct FinishReloadOperation(SubjectId weapon) : IOperation, IWe
         return true;
     }
 
-    private bool Swap(World world, SubjectId magazine)
+    private bool Swap(WorldContext world, SubjectId magazine)
     {
         var take = new TakeItemOperation(magazine);
         var taken = world.Execute(ref take);
-        if (!taken.Accepted)
+        if (!taken.IsAccepted)
         {
             return false;
         }
@@ -35,7 +35,7 @@ public readonly struct FinishReloadOperation(SubjectId weapon) : IOperation, IWe
         {
             var eject = new EjectMagazineOperation(weapon);
             var ejected = world.Execute(ref eject);
-            if (!ejected.Accepted)
+            if (!ejected.IsAccepted)
             {
                 return false;
             }
@@ -43,6 +43,6 @@ public readonly struct FinishReloadOperation(SubjectId weapon) : IOperation, IWe
 
         var insert = new InsertMagazineOperation(weapon, magazine);
         var inserted = world.Execute(ref insert);
-        return inserted.Accepted;
+        return inserted.IsAccepted;
     }
 }

@@ -7,7 +7,7 @@ public readonly struct StartReloadOperation(SubjectId weapon) : IOperation, IWea
 {
     public SubjectId Weapon => weapon;
 
-    public Verdict Validate(World world)
+    public Verdict Validate(WorldContext world)
     {
         if (!world.Components<Firearm>().Has(weapon))
         {
@@ -18,10 +18,10 @@ public readonly struct StartReloadOperation(SubjectId weapon) : IOperation, IWea
         return Refusals.Require(found, weapon, WeaponRefusal.NoFullerMagazine);
     }
 
-    public bool Execute(World world)
+    public bool Execute(WorldContext world)
     {
         var stats = world.Components<WeaponStats>().Read(weapon);
-        var reloading = new Reloading(world.Tick + stats.ReloadTicks);
+        var reloading = new Reloading(world.Time.Tick + stats.ReloadTicks);
         world.Components<Reloading>().Add(weapon, in reloading);
         world.Events.Enqueue(new ReloadStartedEvent(weapon, reloading.FinishTick));
         return true;

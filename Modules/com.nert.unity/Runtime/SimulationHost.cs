@@ -25,7 +25,7 @@ public abstract class SimulationHost : MonoBehaviour
     protected virtual void Update()
     {
         _accumulator += Time.deltaTime;
-        var step = 1.0 / World.TicksPerSecond;
+        var step = 1.0 / World.Time.TicksPerSecond;
         var steps = 0;
         while (_accumulator >= step && steps < MaxStepsPerFrame)
         {
