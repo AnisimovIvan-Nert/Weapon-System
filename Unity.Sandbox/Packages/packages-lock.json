@@ -1,7 +1,7 @@
 {
   "dependencies": {
-    "com.nert.foundation": {
-      "version": "file:../../Modules/com.nert.foundation",
+    "com.nert.events": {
+      "version": "file:../../Modules/com.nert.events",
       "depth": 0,
       "source": "local",
       "dependencies": {}
@@ -11,7 +11,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.nert.foundation": "0.1.0"
+        "com.nert.events": "0.1.0"
       }
     },
     "com.nert.simulation": {
@@ -19,7 +19,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.nert.foundation": "0.1.0"
+        "com.nert.events": "0.1.0"
       }
     },
     "com.nert.unity": {

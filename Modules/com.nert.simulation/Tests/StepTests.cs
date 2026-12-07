@@ -1,5 +1,5 @@
 using System;
-using Nert.Foundation;
+using Nert.Events;
 using NUnit.Framework;
 
 namespace Nert.Simulation.Tests;

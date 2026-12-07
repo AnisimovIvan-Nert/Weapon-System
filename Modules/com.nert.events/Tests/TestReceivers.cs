@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Nert.Foundation.Tests;
+namespace Nert.Events.Tests;
 
 internal sealed class RecordingReceiver : IEventReceiver
 {

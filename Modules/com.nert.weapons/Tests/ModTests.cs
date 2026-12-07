@@ -1,4 +1,4 @@
-using Nert.Foundation;
+using Nert.Events;
 using NUnit.Framework;
 
 namespace Nert.Weapons.Tests;
@@ -19,7 +19,7 @@ public sealed class ModTests
         var stats = fixture.Reader.ReadStats(pistol);
 
         Assert.AreEqual(funnel, attached);
-        Assert.AreEqual(default(Foundation.SubjectId), stored);
+        Assert.AreEqual(default(SubjectId), stored);
         Assert.AreEqual(new StatsSnapshot(2, false), stats);
     }
 
@@ -88,7 +88,7 @@ public sealed class ModTests
         fixture.Step();
         var attached = fixture.Reader.ReadAttached(pistol, ModSlot.Magwell);
 
-        Assert.AreEqual(default(Foundation.SubjectId), attached);
+        Assert.AreEqual(default(SubjectId), attached);
     }
 
     [Test]

@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "com.nert.foundation": "file:../../Modules/com.nert.foundation",
+    "com.nert.events": "file:../../Modules/com.nert.events",
     "com.nert.presentation": "file:../../Modules/com.nert.presentation",
     "com.nert.simulation": "file:../../Modules/com.nert.simulation",
     "com.nert.unity": "file:../../Modules/com.nert.unity",
@@ -55,7 +55,7 @@
     "com.unity.modules.xr": "1.0.0"
   },
   "testables": [
-    "com.nert.foundation",
+    "com.nert.events",
     "com.nert.presentation",
     "com.nert.simulation",
     "com.nert.unity",

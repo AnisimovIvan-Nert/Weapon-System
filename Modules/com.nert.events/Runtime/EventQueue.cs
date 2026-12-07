@@ -1,6 +1,6 @@
 using System;
 
-namespace Nert.Foundation;
+namespace Nert.Events;
 
 public sealed partial class EventQueue
 {

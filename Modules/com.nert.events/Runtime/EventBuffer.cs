@@ -1,6 +1,6 @@
 using System;
 
-namespace Nert.Foundation;
+namespace Nert.Events;
 
 internal interface IEventBuffer
 {

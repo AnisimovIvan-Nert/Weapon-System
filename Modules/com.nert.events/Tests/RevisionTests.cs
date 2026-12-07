@@ -1,6 +1,6 @@
 using NUnit.Framework;
 
-namespace Nert.Foundation.Tests;
+namespace Nert.Events.Tests;
 
 public sealed class RevisionTests
 {

@@ -1,4 +1,4 @@
-namespace Nert.Foundation;
+namespace Nert.Events;
 
 public interface IEventReceiver
 {

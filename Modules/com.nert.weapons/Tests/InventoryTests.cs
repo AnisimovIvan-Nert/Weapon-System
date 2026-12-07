@@ -1,4 +1,4 @@
-using Nert.Foundation;
+using Nert.Events;
 using NUnit.Framework;
 
 namespace Nert.Weapons.Tests;

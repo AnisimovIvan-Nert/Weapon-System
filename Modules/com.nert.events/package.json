@@ -1,7 +1,7 @@
 {
-  "name": "com.nert.foundation",
+  "name": "com.nert.events",
   "version": "0.1.0",
-  "displayName": "Nert Foundation",
+  "displayName": "Nert Events",
   "description": "Contract between simulation and presentation: subject identifiers, revisions, events and the event queue.",
   "unity": "7000.0",
   "dependencies": {}

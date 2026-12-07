@@ -1,6 +1,6 @@
 using System;
 
-namespace Nert.Foundation;
+namespace Nert.Events;
 
 public readonly record struct Revision(long Value) : IComparable<Revision>
 {

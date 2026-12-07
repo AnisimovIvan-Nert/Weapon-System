@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 
-namespace Nert.Foundation.Tests;
+namespace Nert.Events.Tests;
 
 public sealed class SubjectIdTests
 {

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Nert.Foundation;
+using Nert.Events;
 using NUnit.Framework;
 
 namespace Nert.Presentation.Tests;

@@ -2,7 +2,7 @@
   "name": "Nert.Simulation.Tests",
   "rootNamespace": "Nert.Simulation.Tests",
   "references": [
-    "Nert.Foundation",
+    "Nert.Events",
     "Nert.Simulation",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"

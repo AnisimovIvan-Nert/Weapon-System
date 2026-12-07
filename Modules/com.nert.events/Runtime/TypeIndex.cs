@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 
-namespace Nert.Foundation;
+namespace Nert.Events;
 
 [SuppressMessage("ReSharper", "UnusedTypeParameter")]
 public static class TypeIndex<TBase>

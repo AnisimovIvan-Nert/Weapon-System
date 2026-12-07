@@ -2,7 +2,7 @@
   "name": "Nert.Weapons.Tests",
   "rootNamespace": "Nert.Weapons.Tests",
   "references": [
-    "Nert.Foundation",
+    "Nert.Events",
     "Nert.Simulation",
     "Nert.Presentation",
     "Nert.Weapons",

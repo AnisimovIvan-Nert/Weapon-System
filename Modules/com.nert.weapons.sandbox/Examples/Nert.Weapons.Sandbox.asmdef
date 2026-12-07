@@ -1,7 +1,7 @@
 {
   "name": "Nert.Weapons.Sandbox",
   "rootNamespace": "Nert.Weapons.Sandbox",
-  "references": ["Nert.Foundation", "Nert.Simulation", "Nert.Presentation", "Nert.Weapons", "Nert.Weapons.Authoring", "Nert.Unity"],
+  "references": ["Nert.Events", "Nert.Simulation", "Nert.Presentation", "Nert.Weapons", "Nert.Weapons.Authoring", "Nert.Unity"],
   "noEngineReferences": false,
   "autoReferenced": true
 }

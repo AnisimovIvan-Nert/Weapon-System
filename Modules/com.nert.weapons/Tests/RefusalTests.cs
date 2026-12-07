@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Nert.Foundation;
+using Nert.Events;
 using Nert.Simulation;
 using NUnit.Framework;
 

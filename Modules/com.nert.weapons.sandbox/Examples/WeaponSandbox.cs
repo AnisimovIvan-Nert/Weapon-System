@@ -1,4 +1,4 @@
-using Nert.Foundation;
+using Nert.Events;
 using Nert.Unity;
 using Nert.Weapons.Authoring;
 using UnityEngine;

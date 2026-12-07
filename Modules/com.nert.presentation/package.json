@@ -5,6 +5,6 @@
   "description": "Read models for UI: aspects, composite models, model registry, slice observation and events.",
   "unity": "7000.0",
   "dependencies": {
-    "com.nert.foundation": "0.1.0"
+    "com.nert.events": "0.1.0"
   }
 }

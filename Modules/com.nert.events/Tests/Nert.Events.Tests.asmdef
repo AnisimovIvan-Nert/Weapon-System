@@ -1,8 +1,8 @@
 {
-  "name": "Nert.Foundation.Tests",
-  "rootNamespace": "Nert.Foundation.Tests",
+  "name": "Nert.Events.Tests",
+  "rootNamespace": "Nert.Events.Tests",
   "references": [
-    "Nert.Foundation",
+    "Nert.Events",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

@@ -1,6 +1,6 @@
 {
-  "name": "Nert.Foundation",
-  "rootNamespace": "Nert.Foundation",
+  "name": "Nert.Events",
+  "rootNamespace": "Nert.Events",
   "references": [],
   "noEngineReferences": true,
   "autoReferenced": true

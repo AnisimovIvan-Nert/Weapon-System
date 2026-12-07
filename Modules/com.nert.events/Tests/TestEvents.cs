@@ -1,4 +1,4 @@
-namespace Nert.Foundation.Tests;
+namespace Nert.Events.Tests;
 
 internal readonly record struct ShotFiredEvent(SubjectId Target, int AmmoLeft) : ISubjectEvent;
 
