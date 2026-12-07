@@ -13,7 +13,7 @@ public sealed class ModModelTests
         var pistol = fixture.SpawnPistol(7, 0);
         var suppressor = fixture.AddMod(TestContent.Suppressor);
         var compensator = fixture.AddMod(TestContent.Compensator);
-        fixture.Firearms.Attach(pistol, suppressor);
+        fixture.Commands.Attach(pistol, suppressor);
         fixture.Step();
         using var modsHandle = fixture.Models.Acquire<IModsAspect>(pistol);
         using var statsHandle = fixture.Models.Acquire<IStatsAspect>(pistol);
@@ -21,7 +21,7 @@ public sealed class ModModelTests
         var log = new List<string>();
         using var quiet = statsHandle.Model.Observe(weapon => weapon.Stats.Suppressed, value => log.Add($"quiet {value}"));
 
-        fixture.Firearms.Attach(pistol, compensator);
+        fixture.Commands.Attach(pistol, compensator);
         fixture.Step();
         fixture.Models.Update();
         var mounted = modsHandle.Model.TryReadMod(ModSlot.Muzzle, out var muzzle);
@@ -45,10 +45,10 @@ public sealed class ModModelTests
         var log = new List<int>();
         using var ticks = statsHandle.Model.Observe(weapon => weapon.Stats.ReloadTicks, log.Add);
 
-        fixture.Firearms.Attach(pistol, funnel);
+        fixture.Commands.Attach(pistol, funnel);
         fixture.Step();
         fixture.Models.Update();
-        fixture.Firearms.Detach(pistol, ModSlot.Magwell);
+        fixture.Commands.Detach(pistol, ModSlot.Magwell);
         fixture.Step();
         fixture.Models.Update();
 
@@ -62,7 +62,7 @@ public sealed class ModModelTests
         var pistol = fixture.SpawnPistol(7, 0);
         var suppressor = fixture.AddMod(TestContent.Suppressor);
         fixture.AddMod(TestContent.Compensator);
-        fixture.Firearms.Attach(pistol, suppressor);
+        fixture.Commands.Attach(pistol, suppressor);
         fixture.Step();
 
         var modsHandle = fixture.Models.Acquire<IModsAspect>(pistol);

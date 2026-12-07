@@ -13,7 +13,7 @@ public sealed class WeaponModelTests
     {
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
 
         using var weaponHandle = fixture.Models.Acquire<IWeaponModel>(pistol);
@@ -34,11 +34,11 @@ public sealed class WeaponModelTests
         using var busy = ammoHandle.Model.Observe(weapon => weapon.Ammo.Reloading, value => log.Add($"busy {value}"));
         using var shots = ammoHandle.Model.On<ShotFiredEvent>(shot => log.Add($"shot {shot.RoundsLeft}"));
 
-        fixture.Firearms.Fire(pistol);
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
         fixture.Models.Update();
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
         fixture.Models.Update();
         fixture.Step(WeaponFixture.ReloadTicks);
@@ -61,13 +61,13 @@ public sealed class WeaponModelTests
         var pistol = fixture.SpawnPistol(7, 0);
         var spare = fixture.AddSpare(7);
         using var weaponHandle = fixture.Models.Acquire<IWeaponModel>(pistol);
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step(WeaponFixture.ReloadTicks + 1);
         fixture.Models.Update();
 
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
         fixture.Models.Update();
         var models = fixture.Models.Count;
@@ -84,7 +84,7 @@ public sealed class WeaponModelTests
         var pistol = fixture.SpawnPistol(4000, 0);
         fixture.AddSpare(0);
         var suppressor = fixture.AddMod(TestContent.Suppressor);
-        fixture.Firearms.Attach(pistol, suppressor);
+        fixture.Commands.Attach(pistol, suppressor);
         fixture.Step();
         using var ammoHandle = fixture.Models.Acquire<IAmmoAspect>(pistol);
         using var inventoryHandle = fixture.Models.Acquire<IInventoryAspect>(fixture.Inventory);
@@ -112,12 +112,12 @@ public sealed class WeaponModelTests
     {
         for (var i = 0; i < cycles; i++)
         {
-            fixture.Firearms.Fire(pistol);
-            fixture.Firearms.Fire(pistol);
-            fixture.Firearms.Fire(pistol);
+            fixture.Commands.Fire(pistol);
+            fixture.Commands.Fire(pistol);
+            fixture.Commands.Fire(pistol);
             fixture.Step();
             fixture.Models.Update();
-            fixture.Firearms.StartReload(pistol);
+            fixture.Commands.StartReload(pistol);
             fixture.Step();
             fixture.Models.Update();
         }

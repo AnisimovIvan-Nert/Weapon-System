@@ -21,15 +21,15 @@ public sealed class LoadoutTests
             [new LoadoutItem(Extended.Id, 9), new LoadoutItem(TestContent.Suppressor.Id, 0)],
             [TestContent.Funnel.Id]);
 
-        var spawned = fixture.Firearms.SpawnLoadout(catalog, loadout);
-        var ammo = fixture.Firearms.ReadAmmo(spawned.Firearm);
-        var spare = fixture.Firearms.ReadSlot(spawned.Inventory, 0);
-        var spareMagazine = fixture.Firearms.ReadMagazine(spare);
-        var stored = fixture.Firearms.ReadSlot(spawned.Inventory, 1);
-        var storedMod = fixture.Firearms.ReadMod(stored);
-        var funnel = fixture.Firearms.ReadAttached(spawned.Firearm, ModSlot.Magwell);
-        var stats = fixture.Firearms.ReadStats(spawned.Firearm);
-        var capacity = fixture.Firearms.ReadCapacity(spawned.Inventory);
+        var spawned = fixture.Spawner.SpawnLoadout(catalog, loadout);
+        var ammo = fixture.Reader.ReadAmmo(spawned.Firearm);
+        var spare = fixture.Reader.ReadSlot(spawned.Inventory, 0);
+        var spareMagazine = fixture.Reader.ReadMagazine(spare);
+        var stored = fixture.Reader.ReadSlot(spawned.Inventory, 1);
+        var storedMod = fixture.Reader.ReadMod(stored);
+        var funnel = fixture.Reader.ReadAttached(spawned.Firearm, ModSlot.Magwell);
+        var stats = fixture.Reader.ReadStats(spawned.Firearm);
+        var capacity = fixture.Reader.ReadCapacity(spawned.Inventory);
 
         Assert.AreEqual(new AmmoSnapshot(5, 7, false), ammo);
         Assert.AreEqual(new MagazineSnapshot(9, 12), spareMagazine);
@@ -47,7 +47,7 @@ public sealed class LoadoutTests
         var loadout = new LoadoutDefinition(
             2, TestContent.Pistol.Id, default, 0, [], [TestContent.Suppressor.Id, TestContent.Compensator.Id]);
 
-        var error = Assert.Throws<InvalidOperationException>(() => fixture.Firearms.SpawnLoadout(catalog, loadout));
+        var error = Assert.Throws<InvalidOperationException>(() => fixture.Spawner.SpawnLoadout(catalog, loadout));
 
         StringAssert.Contains("Muzzle", error.Message);
         Assert.AreEqual(0, fixture.World.Subjects.Count);
@@ -60,7 +60,7 @@ public sealed class LoadoutTests
         var catalog = CreateCatalog();
         var loadout = new LoadoutDefinition(2, TestContent.Pistol.Id, Standard.Id, 7, [new LoadoutItem(Standard.Id, 8)], []);
 
-        var error = Assert.Throws<InvalidOperationException>(() => fixture.Firearms.SpawnLoadout(catalog, loadout));
+        var error = Assert.Throws<InvalidOperationException>(() => fixture.Spawner.SpawnLoadout(catalog, loadout));
 
         StringAssert.Contains("8 rounds into Standard", error.Message);
         Assert.AreEqual(0, fixture.World.Subjects.Count);
@@ -73,7 +73,7 @@ public sealed class LoadoutTests
         var catalog = CreateCatalog();
         var loadout = new LoadoutDefinition(2, TestContent.Pistol.Id, default, 0, [new LoadoutItem(TestContent.Pistol.Id, 0)], []);
 
-        var error = Assert.Throws<InvalidOperationException>(() => fixture.Firearms.SpawnLoadout(catalog, loadout));
+        var error = Assert.Throws<InvalidOperationException>(() => fixture.Spawner.SpawnLoadout(catalog, loadout));
 
         StringAssert.Contains("stores Pistol", error.Message);
         Assert.AreEqual(0, fixture.World.Subjects.Count);

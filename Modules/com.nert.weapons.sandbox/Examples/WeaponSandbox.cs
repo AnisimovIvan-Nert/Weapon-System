@@ -18,7 +18,8 @@ public sealed class WeaponSandbox : SimulationHost
     private readonly List<SubjectId> _mods = [];
     private WeaponCatalog _catalog;
     private LoadoutDefinition _definition;
-    private Firearms _firearms;
+    private WeaponCommands _commands;
+    private WeaponReader _reader;
     private SubjectId _pistol;
     private SubjectId _inventory;
     private PanelSettings _panelSettings;
@@ -76,9 +77,11 @@ public sealed class WeaponSandbox : SimulationHost
     {
         World.Systems.Add(new ReloadSystem());
         WeaponRules.Register(World);
-        _firearms = new Firearms(World);
-        WeaponModels.Register(Models, _firearms);
-        var loadout = _firearms.SpawnLoadout(_catalog, _definition);
+        _commands = new WeaponCommands(World);
+        _reader = new WeaponReader(World);
+        WeaponModels.Register(Models, _reader);
+        var spawner = new WeaponSpawner(World);
+        var loadout = spawner.SpawnLoadout(_catalog, _definition);
         _inventory = loadout.Inventory;
         _pistol = loadout.Firearm;
         _mods.Clear();
@@ -90,7 +93,7 @@ public sealed class WeaponSandbox : SimulationHost
     {
         for (var i = 0; i < items.Count; i++)
         {
-            var kind = _firearms.ReadKind(items[i]);
+            var kind = _reader.ReadKind(items[i]);
             if (kind == ItemKind.Mod) _mods.Add(items[i]);
         }
     }
@@ -142,7 +145,7 @@ public sealed class WeaponSandbox : SimulationHost
         for (var i = 0; i < _mods.Count; i++)
         {
             var mod = _mods[i];
-            var content = _firearms.ReadMod(mod).Content;
+            var content = _reader.ReadMod(mod).Content;
             controls.Add(new Button(() => ToggleMod(mod)) { text = _catalog.NameOf(content) });
         }
 
@@ -264,7 +267,7 @@ public sealed class WeaponSandbox : SimulationHost
             return;
         }
 
-        _firearms.Fire(_pistol);
+        _commands.Fire(_pistol);
     }
 
     private void StartReload()
@@ -274,7 +277,7 @@ public sealed class WeaponSandbox : SimulationHost
             return;
         }
 
-        _firearms.StartReload(_pistol);
+        _commands.StartReload(_pistol);
     }
 
     private void ToggleMod(SubjectId mod)
@@ -284,9 +287,9 @@ public sealed class WeaponSandbox : SimulationHost
             return;
         }
 
-        var slot = _firearms.ReadMod(mod).Slot;
-        var attached = _firearms.ReadAttached(_pistol, slot);
-        if (attached == mod) _firearms.Detach(_pistol, slot);
-        else _firearms.Attach(_pistol, mod);
+        var slot = _reader.ReadMod(mod).Slot;
+        var attached = _reader.ReadAttached(_pistol, slot);
+        if (attached == mod) _commands.Detach(_pistol, slot);
+        else _commands.Attach(_pistol, mod);
     }
 }

@@ -13,11 +13,11 @@ public sealed class RefusalTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol(7, 0);
         fixture.AddSpare(3);
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
         fixture.Events.Dispatch(new NullSink());
 
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
         var refusals = Collect(fixture);
 
@@ -30,15 +30,15 @@ public sealed class RefusalTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
         var suppressor = fixture.AddMod(TestContent.Suppressor);
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
         fixture.Events.Dispatch(new NullSink());
 
-        fixture.Firearms.Fire(pistol);
-        fixture.Firearms.StartReload(pistol);
-        fixture.Firearms.Attach(pistol, suppressor);
+        fixture.Commands.Fire(pistol);
+        fixture.Commands.StartReload(pistol);
+        fixture.Commands.Attach(pistol, suppressor);
         fixture.Step();
         var refusals = Collect(fixture);
 
@@ -57,7 +57,7 @@ public sealed class RefusalTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol(7, 0);
         var funnel = fixture.AddMod(TestContent.Funnel);
-        fixture.Firearms.Attach(pistol, funnel);
+        fixture.Commands.Attach(pistol, funnel);
         fixture.Step();
         for (var i = 0; i < WeaponFixture.InventoryCapacity; i++)
         {
@@ -66,11 +66,11 @@ public sealed class RefusalTests
 
         fixture.Events.Dispatch(new NullSink());
 
-        fixture.Firearms.Detach(pistol, ModSlot.Magwell);
-        fixture.Firearms.Detach(pistol, ModSlot.Muzzle);
+        fixture.Commands.Detach(pistol, ModSlot.Magwell);
+        fixture.Commands.Detach(pistol, ModSlot.Muzzle);
         fixture.Step();
         var refusals = Collect(fixture);
-        var attached = fixture.Firearms.ReadAttached(pistol, ModSlot.Magwell);
+        var attached = fixture.Reader.ReadAttached(pistol, ModSlot.Magwell);
 
         Assert.AreEqual(new[] { (pistol, WeaponRefusal.InventoryFull), (pistol, WeaponRefusal.SlotEmpty) }, refusals);
         Assert.AreEqual(funnel, attached);
@@ -83,7 +83,7 @@ public sealed class RefusalTests
         fixture.SpawnPistol(7, 0);
         var committed = fixture.Events.CommittedCount;
 
-        var verdict = fixture.Firearms.Store(fixture.Inventory, fixture.Loaded);
+        var verdict = fixture.Spawner.Store(fixture.Inventory, fixture.Loaded);
 
         Assert.AreEqual(Refusals.Reject(fixture.Inventory, WeaponRefusal.ItemUnavailable), verdict);
         Assert.AreEqual(committed, fixture.Events.CommittedCount);
@@ -102,7 +102,7 @@ public sealed class RefusalTests
             log.Add(reason);
         });
 
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
         fixture.Models.Update();
 

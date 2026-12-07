@@ -4,21 +4,21 @@ using Nert.Simulation;
 
 namespace Nert.Weapons;
 
-internal static class LoadoutSpawner
+public sealed partial class WeaponSpawner
 {
-    public static Loadout Spawn(World world, Firearms firearms, WeaponCatalog catalog, LoadoutDefinition loadout)
+    public Loadout SpawnLoadout(WeaponCatalog catalog, LoadoutDefinition loadout)
     {
         Check(catalog, loadout);
-        var inventory = firearms.SpawnInventory(loadout.InventorySlots);
+        var inventory = SpawnInventory(loadout.InventorySlots);
         var firearmDefinition = catalog.Firearm(loadout.Firearm);
-        var firearm = firearms.SpawnFirearm(in firearmDefinition, inventory);
+        var firearm = SpawnFirearm(in firearmDefinition, inventory);
         var magazine = default(SubjectId);
 
         if (loadout.Magazine != default)
         {
             var magazineDefinition = catalog.Magazine(loadout.Magazine);
-            magazine = firearms.SpawnMagazine(in magazineDefinition, loadout.MagazineRounds);
-            var inserted = firearms.Insert(firearm, magazine);
+            magazine = SpawnMagazine(in magazineDefinition, loadout.MagazineRounds);
+            var inserted = Insert(firearm, magazine);
             Accept(inserted, catalog, loadout.Magazine, "insert");
         }
 
@@ -26,8 +26,8 @@ internal static class LoadoutSpawner
         for (var i = 0; i < stored.Length; i++)
         {
             var item = loadout.Stored[i];
-            stored[i] = SpawnItem(firearms, catalog, item);
-            var verdict = firearms.Store(inventory, stored[i]);
+            stored[i] = SpawnItem(catalog, item);
+            var verdict = Store(inventory, stored[i]);
             Accept(verdict, catalog, item.Content, "store");
         }
 
@@ -35,24 +35,23 @@ internal static class LoadoutSpawner
         for (var i = 0; i < attached.Length; i++)
         {
             var definition = catalog.Mod(loadout.Attached[i]);
-            attached[i] = firearms.SpawnMod(in definition);
-            var attach = new AttachModOperation(firearm, attached[i]);
-            var verdict = world.Execute(ref attach);
+            attached[i] = SpawnMod(in definition);
+            var verdict = Attach(firearm, attached[i]);
             Accept(verdict, catalog, definition.Id, "attach");
         }
 
         return new Loadout(inventory, firearm, magazine, stored, attached);
     }
 
-    private static SubjectId SpawnItem(Firearms firearms, WeaponCatalog catalog, LoadoutItem item)
+    private SubjectId SpawnItem(WeaponCatalog catalog, LoadoutItem item)
     {
         if (catalog.TryGetMagazine(item.Content, out var magazine))
         {
-            return firearms.SpawnMagazine(in magazine, item.Rounds);
+            return SpawnMagazine(in magazine, item.Rounds);
         }
 
         var mod = catalog.Mod(item.Content);
-        return firearms.SpawnMod(in mod);
+        return SpawnMod(in mod);
     }
 
     private static void Check(WeaponCatalog catalog, LoadoutDefinition loadout)

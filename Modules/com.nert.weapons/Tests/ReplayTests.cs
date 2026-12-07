@@ -87,30 +87,30 @@ public sealed class ReplayTests
 
     private static void Act(SessionSetup setup, uint roll)
     {
-        var firearms = setup.Fixture.Firearms;
+        var commands = setup.Fixture.Commands;
         switch (roll % 16)
         {
             case < 6:
-                firearms.Fire(setup.Pistol);
+                commands.Fire(setup.Pistol);
                 break;
             case 6:
             case 7:
-                firearms.StartReload(setup.Pistol);
+                commands.StartReload(setup.Pistol);
                 break;
             case 8:
-                firearms.Attach(setup.Pistol, setup.Suppressor);
+                commands.Attach(setup.Pistol, setup.Suppressor);
                 break;
             case 9:
-                firearms.Attach(setup.Pistol, setup.Compensator);
+                commands.Attach(setup.Pistol, setup.Compensator);
                 break;
             case 10:
-                firearms.Attach(setup.Pistol, setup.Funnel);
+                commands.Attach(setup.Pistol, setup.Funnel);
                 break;
             case 11:
-                firearms.Detach(setup.Pistol, ModSlot.Muzzle);
+                commands.Detach(setup.Pistol, ModSlot.Muzzle);
                 break;
             case 12:
-                firearms.Detach(setup.Pistol, ModSlot.Magwell);
+                commands.Detach(setup.Pistol, ModSlot.Magwell);
                 break;
         }
     }
@@ -137,7 +137,7 @@ public sealed class ReplayTests
                 new LoadoutItem(TestContent.Compensator.Id, 0)
             ],
             [TestContent.Funnel.Id]);
-        var spawned = fixture.Firearms.SpawnLoadout(catalog, loadout);
+        var spawned = fixture.Spawner.SpawnLoadout(catalog, loadout);
         return new SessionSetup(fixture, spawned.Firearm, spawned.Stored[2], spawned.Stored[3], spawned.Attached[0]);
     }
 

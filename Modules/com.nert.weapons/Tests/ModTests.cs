@@ -11,11 +11,11 @@ public sealed class ModTests
         var pistol = fixture.SpawnPistol(7, 0);
         var funnel = fixture.AddMod(TestContent.Funnel);
 
-        fixture.Firearms.Attach(pistol, funnel);
+        fixture.Commands.Attach(pistol, funnel);
         fixture.Step();
-        var attached = fixture.Firearms.ReadAttached(pistol, ModSlot.Magwell);
-        var stored = fixture.Firearms.ReadSlot(fixture.Inventory, 0);
-        var stats = fixture.Firearms.ReadStats(pistol);
+        var attached = fixture.Reader.ReadAttached(pistol, ModSlot.Magwell);
+        var stored = fixture.Reader.ReadSlot(fixture.Inventory, 0);
+        var stats = fixture.Reader.ReadStats(pistol);
 
         Assert.AreEqual(funnel, attached);
         Assert.AreEqual(default(Foundation.SubjectId), stored);
@@ -29,16 +29,16 @@ public sealed class ModTests
         var pistol = fixture.SpawnPistol(7, 0);
         var suppressor = fixture.AddMod(TestContent.Suppressor);
         var compensator = fixture.AddMod(TestContent.Compensator);
-        fixture.Firearms.Attach(pistol, suppressor);
+        fixture.Commands.Attach(pistol, suppressor);
         fixture.Step();
         fixture.Events.Dispatch(new NullSink());
 
-        fixture.Firearms.Attach(pistol, compensator);
+        fixture.Commands.Attach(pistol, compensator);
         fixture.Step();
         var log = new WeaponEventLog();
         fixture.Events.Dispatch(log);
-        var attached = fixture.Firearms.ReadAttached(pistol, ModSlot.Muzzle);
-        var stored = fixture.Firearms.ReadSlot(fixture.Inventory, 0);
+        var attached = fixture.Reader.ReadAttached(pistol, ModSlot.Muzzle);
+        var stored = fixture.Reader.ReadSlot(fixture.Inventory, 0);
 
         var expected = new[]
         {
@@ -55,18 +55,18 @@ public sealed class ModTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol(7, 0);
         var suppressor = fixture.AddMod(TestContent.Suppressor);
-        fixture.Firearms.Attach(pistol, suppressor);
+        fixture.Commands.Attach(pistol, suppressor);
         fixture.Step();
         for (var i = 0; i < WeaponFixture.InventoryCapacity; i++)
         {
             fixture.AddSpare(1);
         }
 
-        var compensator = fixture.Firearms.SpawnMod(TestContent.Compensator);
-        fixture.Firearms.Attach(pistol, compensator);
+        var compensator = fixture.Spawner.SpawnMod(TestContent.Compensator);
+        fixture.Commands.Attach(pistol, compensator);
         fixture.Step();
-        var attached = fixture.Firearms.ReadAttached(pistol, ModSlot.Muzzle);
-        var stats = fixture.Firearms.ReadStats(pistol);
+        var attached = fixture.Reader.ReadAttached(pistol, ModSlot.Muzzle);
+        var stats = fixture.Reader.ReadStats(pistol);
 
         Assert.AreEqual(suppressor, attached);
         Assert.IsTrue(stats.Suppressed);
@@ -78,14 +78,14 @@ public sealed class ModTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
         var funnel = fixture.AddMod(TestContent.Funnel);
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
 
-        fixture.Firearms.Attach(pistol, funnel);
+        fixture.Commands.Attach(pistol, funnel);
         fixture.Step();
-        var attached = fixture.Firearms.ReadAttached(pistol, ModSlot.Magwell);
+        var attached = fixture.Reader.ReadAttached(pistol, ModSlot.Magwell);
 
         Assert.AreEqual(default(Foundation.SubjectId), attached);
     }
@@ -96,16 +96,16 @@ public sealed class ModTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
         var funnel = fixture.AddMod(TestContent.Funnel);
-        fixture.Firearms.Attach(pistol, funnel);
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Attach(pistol, funnel);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
 
         fixture.Step();
-        var almost = fixture.Firearms.ReadAmmo(pistol);
+        var almost = fixture.Reader.ReadAmmo(pistol);
         fixture.Step();
-        var finished = fixture.Firearms.ReadAmmo(pistol);
+        var finished = fixture.Reader.ReadAmmo(pistol);
 
         Assert.AreEqual(new AmmoSnapshot(6, 7, true), almost);
         Assert.AreEqual(new AmmoSnapshot(7, 7, false), finished);
@@ -117,14 +117,14 @@ public sealed class ModTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
         var suppressor = fixture.AddMod(TestContent.Suppressor);
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
-        fixture.Firearms.Attach(pistol, suppressor);
+        fixture.Commands.Attach(pistol, suppressor);
         fixture.Step();
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
-        fixture.Firearms.Detach(pistol, ModSlot.Muzzle);
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Detach(pistol, ModSlot.Muzzle);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
 
         var log = new WeaponEventLog();
@@ -140,12 +140,12 @@ public sealed class ModTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol(7, 0);
         fixture.AddMod(TestContent.Suppressor);
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
 
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
-        var reloading = fixture.Firearms.IsReloading(pistol);
+        var reloading = fixture.Reader.IsReloading(pistol);
 
         Assert.IsFalse(reloading);
     }
@@ -156,13 +156,13 @@ public sealed class ModTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol(7, 0);
         var funnel = fixture.AddMod(TestContent.Funnel);
-        fixture.Firearms.Attach(pistol, funnel);
+        fixture.Commands.Attach(pistol, funnel);
         fixture.Step();
 
-        fixture.Firearms.Despawn(pistol);
+        fixture.Commands.Despawn(pistol);
         fixture.Step();
         var attached = fixture.World.Components<AttachedTo>();
-        var stored = fixture.Firearms.Store(fixture.Inventory, funnel);
+        var stored = fixture.Spawner.Store(fixture.Inventory, funnel);
 
         Assert.AreEqual(0, attached.Count);
         Assert.IsTrue(stored.IsAccepted);

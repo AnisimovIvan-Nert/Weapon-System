@@ -17,14 +17,18 @@ internal sealed class WeaponFixture
         World = new World(Events);
         World.Systems.Add(new ReloadSystem());
         WeaponRules.Register(World);
-        Firearms = new Firearms(World);
+        Spawner = new WeaponSpawner(World);
+        Commands = new WeaponCommands(World);
+        Reader = new WeaponReader(World);
         Models = new ModelRegistry(Events);
-        WeaponModels.Register(Models, Firearms);
+        WeaponModels.Register(Models, Reader);
     }
 
     public EventQueue Events { get; }
     public World World { get; }
-    public Firearms Firearms { get; }
+    public WeaponSpawner Spawner { get; }
+    public WeaponCommands Commands { get; }
+    public WeaponReader Reader { get; }
     public ModelRegistry Models { get; }
     public SubjectId Inventory { get; private set; }
     public SubjectId Loaded { get; private set; }
@@ -32,10 +36,10 @@ internal sealed class WeaponFixture
     public SubjectId SpawnPistol(int capacity = 7, int spares = 1)
     {
         _magazine = TestContent.Magazine(capacity);
-        Inventory = Firearms.SpawnInventory(InventoryCapacity);
-        var pistol = Firearms.SpawnFirearm(TestContent.Pistol, Inventory);
-        Loaded = Firearms.SpawnMagazine(in _magazine, capacity);
-        Firearms.Insert(pistol, Loaded);
+        Inventory = Spawner.SpawnInventory(InventoryCapacity);
+        var pistol = Spawner.SpawnFirearm(TestContent.Pistol, Inventory);
+        Loaded = Spawner.SpawnMagazine(in _magazine, capacity);
+        Spawner.Insert(pistol, Loaded);
 
         for (var i = 0; i < spares; i++)
         {
@@ -47,15 +51,15 @@ internal sealed class WeaponFixture
 
     public SubjectId AddSpare(int rounds)
     {
-        var magazine = Firearms.SpawnMagazine(in _magazine, rounds);
-        Firearms.Store(Inventory, magazine);
+        var magazine = Spawner.SpawnMagazine(in _magazine, rounds);
+        Spawner.Store(Inventory, magazine);
         return magazine;
     }
 
     public SubjectId AddMod(in ModDefinition definition)
     {
-        var mod = Firearms.SpawnMod(in definition);
-        Firearms.Store(Inventory, mod);
+        var mod = Spawner.SpawnMod(in definition);
+        Spawner.Store(Inventory, mod);
         return mod;
     }
 

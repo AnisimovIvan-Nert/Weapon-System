@@ -10,8 +10,8 @@ public sealed class FirearmsTests
         var fixture = new WeaponFixture();
 
         var pistol = fixture.SpawnPistol();
-        var ammo = fixture.Firearms.ReadAmmo(pistol);
-        var inserted = fixture.Firearms.ReadInserted(pistol);
+        var ammo = fixture.Reader.ReadAmmo(pistol);
+        var inserted = fixture.Reader.ReadInserted(pistol);
 
         Assert.AreEqual(new AmmoSnapshot(7, 7, false), ammo);
         Assert.AreEqual(fixture.Loaded, inserted);
@@ -23,11 +23,11 @@ public sealed class FirearmsTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
 
-        fixture.Firearms.Fire(pistol);
-        var pending = fixture.Firearms.ReadAmmo(pistol);
+        fixture.Commands.Fire(pistol);
+        var pending = fixture.Reader.ReadAmmo(pistol);
         fixture.Step();
-        var fired = fixture.Firearms.ReadAmmo(pistol);
-        var magazine = fixture.Firearms.ReadMagazine(fixture.Loaded);
+        var fired = fixture.Reader.ReadAmmo(pistol);
+        var magazine = fixture.Reader.ReadMagazine(fixture.Loaded);
 
         Assert.AreEqual(7, pending.Rounds);
         Assert.AreEqual(6, fired.Rounds);
@@ -39,15 +39,15 @@ public sealed class FirearmsTests
     {
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol(1);
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
         fixture.Events.Dispatch(new NullSink());
 
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
         var sink = new CountingSink<DryFiredEvent>();
         fixture.Events.Dispatch(sink);
-        var ammo = fixture.Firearms.ReadAmmo(pistol);
+        var ammo = fixture.Reader.ReadAmmo(pistol);
 
         Assert.AreEqual(1, sink.Count);
         Assert.AreEqual(0, ammo.Rounds);
@@ -57,14 +57,14 @@ public sealed class FirearmsTests
     public void Fire_WithoutMagazine_DryFires()
     {
         var fixture = new WeaponFixture();
-        var inventory = fixture.Firearms.SpawnInventory(1);
-        var pistol = fixture.Firearms.SpawnFirearm(TestContent.Pistol, inventory);
+        var inventory = fixture.Spawner.SpawnInventory(1);
+        var pistol = fixture.Spawner.SpawnFirearm(TestContent.Pistol, inventory);
 
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
         var sink = new CountingSink<DryFiredEvent>();
         fixture.Events.Dispatch(sink);
-        var ammo = fixture.Firearms.ReadAmmo(pistol);
+        var ammo = fixture.Reader.ReadAmmo(pistol);
 
         Assert.AreEqual(1, sink.Count);
         Assert.AreEqual(new AmmoSnapshot(0, 0, false), ammo);
@@ -75,14 +75,14 @@ public sealed class FirearmsTests
     {
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
 
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
-        var ammo = fixture.Firearms.ReadAmmo(pistol);
+        var ammo = fixture.Reader.ReadAmmo(pistol);
 
         Assert.AreEqual(new AmmoSnapshot(6, 7, true), ammo);
     }
@@ -93,14 +93,14 @@ public sealed class FirearmsTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol(7, 0);
         fixture.AddSpare(5);
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
 
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
         var sink = new CountingSink<ReloadStartedEvent>();
         fixture.Events.Dispatch(sink);
-        var ammo = fixture.Firearms.ReadAmmo(pistol);
+        var ammo = fixture.Reader.ReadAmmo(pistol);
 
         Assert.AreEqual(0, sink.Count);
         Assert.IsFalse(ammo.Reloading);
@@ -112,11 +112,11 @@ public sealed class FirearmsTests
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
 
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
         var sink = new CountingSink<ReloadStartedEvent>();
         fixture.Events.Dispatch(sink);
-        var ammo = fixture.Firearms.ReadAmmo(pistol);
+        var ammo = fixture.Reader.ReadAmmo(pistol);
 
         Assert.AreEqual(0, sink.Count);
         Assert.IsFalse(ammo.Reloading);
@@ -127,15 +127,15 @@ public sealed class FirearmsTests
     {
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
 
         fixture.Step(WeaponFixture.ReloadTicks - 1);
-        var almost = fixture.Firearms.ReadAmmo(pistol);
+        var almost = fixture.Reader.ReadAmmo(pistol);
         fixture.Step();
-        var finished = fixture.Firearms.ReadAmmo(pistol);
+        var finished = fixture.Reader.ReadAmmo(pistol);
 
         Assert.AreEqual(new AmmoSnapshot(6, 7, true), almost);
         Assert.AreEqual(new AmmoSnapshot(7, 7, false), finished);
@@ -150,16 +150,16 @@ public sealed class FirearmsTests
         var full = fixture.AddSpare(7);
         for (var i = 0; i < 5; i++)
         {
-            fixture.Firearms.Fire(pistol);
+            fixture.Commands.Fire(pistol);
         }
 
         fixture.Step();
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step(WeaponFixture.ReloadTicks + 1);
-        var inserted = fixture.Firearms.ReadInserted(pistol);
-        var slot0 = fixture.Firearms.ReadSlot(fixture.Inventory, 0);
-        var slot1 = fixture.Firearms.ReadSlot(fixture.Inventory, 1);
-        var ejected = fixture.Firearms.ReadMagazine(fixture.Loaded);
+        var inserted = fixture.Reader.ReadInserted(pistol);
+        var slot0 = fixture.Reader.ReadSlot(fixture.Inventory, 0);
+        var slot1 = fixture.Reader.ReadSlot(fixture.Inventory, 1);
+        var ejected = fixture.Reader.ReadMagazine(fixture.Loaded);
 
         Assert.AreEqual(full, inserted);
         Assert.AreEqual(partial, slot0);
@@ -172,19 +172,19 @@ public sealed class FirearmsTests
     {
         var fixture = new WeaponFixture();
         var pistol = fixture.SpawnPistol();
-        fixture.Firearms.Fire(pistol);
+        fixture.Commands.Fire(pistol);
         fixture.Step();
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step();
 
-        fixture.Firearms.Despawn(pistol);
+        fixture.Commands.Despawn(pistol);
         fixture.Step();
         var alive = fixture.World.Subjects.IsAlive(pistol);
         var magazines = fixture.World.Components<Magazine>();
         var inserted = fixture.World.Components<InsertedMagazine>();
         var firearms = fixture.World.Components<Firearm>();
         var reloading = fixture.World.Components<Reloading>();
-        var stored = fixture.Firearms.Store(fixture.Inventory, fixture.Loaded);
+        var stored = fixture.Spawner.Store(fixture.Inventory, fixture.Loaded);
 
         Assert.IsFalse(alive);
         Assert.AreEqual(2, magazines.Count);
@@ -218,8 +218,8 @@ public sealed class FirearmsTests
 
         for (var tick = 0; tick < 8; tick++)
         {
-            if (tick < 3) fixture.Firearms.Fire(pistol);
-            if (tick == 3) fixture.Firearms.StartReload(pistol);
+            if (tick < 3) fixture.Commands.Fire(pistol);
+            if (tick == 3) fixture.Commands.StartReload(pistol);
 
             fixture.Step();
             fixture.Events.Dispatch(log);

@@ -37,12 +37,12 @@ public sealed class InventoryModelTests
         using var inventoryHandle = fixture.Models.Acquire<IInventoryAspect>(fixture.Inventory);
         for (var i = 0; i < 5; i++)
         {
-            fixture.Firearms.Fire(pistol);
+            fixture.Commands.Fire(pistol);
         }
 
         fixture.Step();
         fixture.Models.Update();
-        fixture.Firearms.StartReload(pistol);
+        fixture.Commands.StartReload(pistol);
         fixture.Step(WeaponFixture.ReloadTicks + 1);
         fixture.Models.Update();
         var inventory = inventoryHandle.Model;
