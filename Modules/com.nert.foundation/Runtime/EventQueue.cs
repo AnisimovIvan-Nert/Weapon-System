@@ -55,7 +55,7 @@ public sealed partial class EventQueue
         _entryCount = _committedCount;
     }
 
-    public void Dispatch(IEventSink sink)
+    public void Dispatch(IEventReceiver receiver)
     {
         EnsureNotDispatching();
 
@@ -70,7 +70,7 @@ public sealed partial class EventQueue
             for (var i = 0; i < _committedCount; i++)
             {
                 ref readonly var entry = ref _entries[i];
-                entry.Buffer.Dispatch(entry.Index, entry.Revision, sink);
+                entry.Buffer.Dispatch(entry.Index, entry.Revision, receiver);
             }
         }
         finally

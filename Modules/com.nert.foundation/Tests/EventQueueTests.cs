@@ -29,7 +29,7 @@ public sealed class EventQueueTests
     public void Dispatch_DeliversEventsInEnqueueOrderAcrossTypes()
     {
         var queue = new EventQueue();
-        var sink = new RecordingSink();
+        var receiver = new RecordingReceiver();
 
         queue.Enqueue(new ShotFiredEvent(Pistol, 6));
         queue.Enqueue(new AmmoChangedEvent(Magazine, 6));
@@ -37,25 +37,25 @@ public sealed class EventQueueTests
         queue.Enqueue(new ShotFiredEvent(Pistol, 5));
         queue.Enqueue(new SubjectDestroyedEvent(Magazine));
         queue.Commit();
-        queue.Dispatch(sink);
+        queue.Dispatch(receiver);
 
         CollectionAssert.AreEqual(
             new[] { "r1 shot 1:6", "r1 ammo 2:6", "r2 shot 1:5", "r2 destroyed 2" },
-            sink.Log);
+            receiver.Log);
     }
 
     [Test]
     public void Dispatch_ClearsCommittedEvents()
     {
         var queue = new EventQueue();
-        var sink = new RecordingSink();
+        var receiver = new RecordingReceiver();
         queue.Enqueue(new ShotFiredEvent(Pistol, 6));
         queue.Commit();
 
-        queue.Dispatch(sink);
-        queue.Dispatch(sink);
+        queue.Dispatch(receiver);
+        queue.Dispatch(receiver);
 
-        Assert.AreEqual(1, sink.Log.Count);
+        Assert.AreEqual(1, receiver.Log.Count);
         Assert.AreEqual(0, queue.CommittedCount);
         Assert.AreEqual(new Revision(1), queue.Revision);
     }
@@ -64,7 +64,7 @@ public sealed class EventQueueTests
     public void Rollback_DiscardsStagedEventsAndKeepsRevision()
     {
         var queue = new EventQueue();
-        var sink = new RecordingSink();
+        var receiver = new RecordingReceiver();
 
         queue.Enqueue(new ShotFiredEvent(Pistol, 6));
         queue.Commit();
@@ -73,9 +73,9 @@ public sealed class EventQueueTests
         queue.Rollback();
         queue.Enqueue(new AmmoChangedEvent(Magazine, 7));
         queue.Commit();
-        queue.Dispatch(sink);
+        queue.Dispatch(receiver);
 
-        CollectionAssert.AreEqual(new[] { "r1 shot 1:6", "r2 ammo 2:7" }, sink.Log);
+        CollectionAssert.AreEqual(new[] { "r1 shot 1:6", "r2 ammo 2:7" }, receiver.Log);
     }
 
     [Test]
@@ -84,7 +84,7 @@ public sealed class EventQueueTests
         var queue = new EventQueue();
         queue.Enqueue(new ShotFiredEvent(Pistol, 6));
 
-        Assert.Throws<InvalidOperationException>(() => queue.Dispatch(new RecordingSink()));
+        Assert.Throws<InvalidOperationException>(() => queue.Dispatch(new RecordingReceiver()));
         Assert.AreEqual(1, queue.StagedCount);
     }
 
@@ -95,7 +95,7 @@ public sealed class EventQueueTests
         queue.Enqueue(new ShotFiredEvent(Pistol, 6));
         queue.Commit();
 
-        Assert.Throws<InvalidOperationException>(() => queue.Dispatch(new ReenteringSink(queue)));
+        Assert.Throws<InvalidOperationException>(() => queue.Dispatch(new ReenteringReceiver(queue)));
         Assert.AreEqual(0, queue.CommittedCount);
         Assert.AreEqual(0, queue.StagedCount);
     }
@@ -104,18 +104,18 @@ public sealed class EventQueueTests
     public void EnqueueCommitDispatch_AfterWarmUp_DoesNotAllocate()
     {
         var queue = new EventQueue();
-        var sink = new CountingSink();
-        RunFrames(queue, sink, 8);
+        var receiver = new CountingReceiver();
+        RunFrames(queue, receiver, 8);
 
         var before = GC.GetAllocatedBytesForCurrentThread();
-        RunFrames(queue, sink, 1000);
+        RunFrames(queue, receiver, 1000);
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         Assert.AreEqual(0L, allocated);
-        Assert.AreEqual(8 * 3 + 1000 * 3, sink.Count);
+        Assert.AreEqual(8 * 3 + 1000 * 3, receiver.Count);
     }
 
-    private static void RunFrames(EventQueue queue, IEventSink sink, int frames)
+    private static void RunFrames(EventQueue queue, IEventReceiver receiver, int frames)
     {
         for (var frame = 0; frame < frames; frame++)
         {
@@ -127,7 +127,7 @@ public sealed class EventQueueTests
             queue.Rollback();
             queue.Enqueue(new ShotFiredEvent(Pistol, frame));
             queue.Commit();
-            queue.Dispatch(sink);
+            queue.Dispatch(receiver);
         }
     }
 }

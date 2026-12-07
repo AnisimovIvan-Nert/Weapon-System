@@ -3,7 +3,7 @@ using Nert.Foundation;
 
 namespace Nert.Simulation.Tests;
 
-internal sealed class RecordingSink : IEventSink
+internal sealed class RecordingReceiver : IEventReceiver
 {
     public List<string> Log { get; } = [];
 

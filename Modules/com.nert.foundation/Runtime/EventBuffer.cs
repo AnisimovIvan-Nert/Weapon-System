@@ -4,7 +4,7 @@ namespace Nert.Foundation;
 
 internal interface IEventBuffer
 {
-    void Dispatch(int index, Revision revision, IEventSink sink);
+    void Dispatch(int index, Revision revision, IEventReceiver receiver);
     void TruncateTo(int count);
 }
 
@@ -27,8 +27,8 @@ internal sealed class EventBuffer<TEvent> : IEventBuffer
         return _count++;
     }
 
-    public void Dispatch(int index, Revision revision, IEventSink sink)
-        => sink.Receive(revision, in _items[index]);
+    public void Dispatch(int index, Revision revision, IEventReceiver receiver)
+        => receiver.Receive(revision, in _items[index]);
 
     public void TruncateTo(int count)
     {

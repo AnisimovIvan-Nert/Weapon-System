@@ -1,6 +1,6 @@
 namespace Nert.Foundation;
 
-public interface IEventSink
+public interface IEventReceiver
 {
     void Receive<TEvent>(Revision revision, in TEvent @event)
         where TEvent : struct, ISubjectEvent;

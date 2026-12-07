@@ -3,7 +3,7 @@ using Nert.Foundation;
 
 namespace Nert.Weapons.Tests;
 
-internal sealed class NullSink : IEventSink
+internal sealed class NullReceiver : IEventReceiver
 {
     public void Receive<TEvent>(Revision revision, in TEvent @event)
         where TEvent : struct, ISubjectEvent
@@ -11,7 +11,7 @@ internal sealed class NullSink : IEventSink
     }
 }
 
-internal sealed class CountingSink<TCounted> : IEventSink
+internal sealed class CountingReceiver<TCounted> : IEventReceiver
     where TCounted : struct, ISubjectEvent
 {
     public int Count { get; private set; }
@@ -23,7 +23,7 @@ internal sealed class CountingSink<TCounted> : IEventSink
     }
 }
 
-internal sealed class RefusalSink : IEventSink
+internal sealed class RefusalReceiver : IEventReceiver
 {
     public List<(SubjectId, WeaponRefusal)> Refusals { get; } = [];
 
@@ -40,7 +40,7 @@ internal sealed class RefusalSink : IEventSink
     }
 }
 
-internal sealed class WeaponEventLog : IEventSink
+internal sealed class WeaponEventLog : IEventReceiver
 {
     public List<string> Entries { get; } = [];
 

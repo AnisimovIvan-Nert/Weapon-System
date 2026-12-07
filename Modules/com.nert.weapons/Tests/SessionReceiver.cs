@@ -3,7 +3,7 @@ using Nert.Simulation;
 
 namespace Nert.Weapons.Tests;
 
-internal sealed class SessionSink : IEventSink
+internal sealed class SessionReceiver : IEventReceiver
 {
     private readonly EventDigest _digest = new();
 

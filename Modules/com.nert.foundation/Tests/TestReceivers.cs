@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Nert.Foundation.Tests;
 
-internal sealed class RecordingSink : IEventSink
+internal sealed class RecordingReceiver : IEventReceiver
 {
     public List<string> Log { get; } = [];
 
@@ -20,7 +20,7 @@ internal sealed class RecordingSink : IEventSink
     }
 }
 
-internal sealed class CountingSink : IEventSink
+internal sealed class CountingReceiver : IEventReceiver
 {
     public int Count { get; private set; }
 
@@ -31,7 +31,7 @@ internal sealed class CountingSink : IEventSink
     }
 }
 
-internal sealed class ReenteringSink(EventQueue queue) : IEventSink
+internal sealed class ReenteringReceiver(EventQueue queue) : IEventReceiver
 {
     public void Receive<TEvent>(Revision revision, in TEvent @event)
         where TEvent : struct, ISubjectEvent

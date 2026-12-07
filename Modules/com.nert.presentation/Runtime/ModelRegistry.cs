@@ -4,7 +4,7 @@ using Nert.Foundation;
 
 namespace Nert.Presentation;
 
-public sealed partial class ModelRegistry(EventQueue queue) : IEventSink
+public sealed partial class ModelRegistry(EventQueue queue) : IEventReceiver
 {
     private readonly List<Factory> _factories = [];
     private readonly Dictionary<SubjectId, Entry> _entries = new();
@@ -62,7 +62,7 @@ public sealed partial class ModelRegistry(EventQueue queue) : IEventSink
         }
     }
 
-    void IEventSink.Receive<TEvent>(Revision revision, in TEvent @event)
+    void IEventReceiver.Receive<TEvent>(Revision revision, in TEvent @event)
     {
         if (_entries.TryGetValue(@event.Target, out var entry)) entry.Model.Stage(revision, in @event, _journal);
     }

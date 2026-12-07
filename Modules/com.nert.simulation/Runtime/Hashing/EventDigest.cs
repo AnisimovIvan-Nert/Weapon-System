@@ -3,7 +3,7 @@ using Nert.Foundation;
 
 namespace Nert.Simulation;
 
-public sealed class EventDigest : IEventSink
+public sealed class EventDigest : IEventReceiver
 {
     public ulong Value { get; private set; } = StableHash.Seed;
     public int Count { get; private set; }

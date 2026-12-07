@@ -33,11 +33,11 @@ public sealed class WorldTests
 
         var subject = world.Subjects.Create();
         world.Subjects.Destroy(subject);
-        var sink = new CountingSink();
-        queue.Dispatch(sink);
+        var receiver = new CountingReceiver();
+        queue.Dispatch(receiver);
 
         Assert.AreEqual(0, queue.StagedCount);
-        Assert.AreEqual(2, sink.Count);
+        Assert.AreEqual(2, receiver.Count);
     }
 
     [Test]
@@ -89,14 +89,14 @@ public sealed class WorldTests
     {
         var queue = new EventQueue();
         var world = new World(queue);
-        var sink = new RecordingSink();
+        var receiver = new RecordingReceiver();
 
         var subject = world.Subjects.Create();
         world.Subjects.Destroy(subject);
         queue.Commit();
-        queue.Dispatch(sink);
+        queue.Dispatch(receiver);
 
-        Assert.AreEqual(new[] { $"created {subject}", $"destroyed {subject}" }, sink.Log);
+        Assert.AreEqual(new[] { $"created {subject}", $"destroyed {subject}" }, receiver.Log);
     }
 
     [Test]
