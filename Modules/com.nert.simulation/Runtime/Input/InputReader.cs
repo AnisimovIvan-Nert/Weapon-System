@@ -59,7 +59,12 @@ public struct InputReader
     public int ReadInt()
     {
         var value = ReadLong();
-        return checked((int)value);
+        if (value < int.MinValue || value > int.MaxValue)
+        {
+            throw new InvalidOperationException("Input log has a malformed number");
+        }
+
+        return (int)value;
     }
 
     public bool ReadBool() => ReadUnsigned() != 0;

@@ -8,7 +8,9 @@ public sealed class World
     private readonly Transaction _transaction = new();
     private readonly SubjectPool _pool;
     private readonly ComponentRegistry _components;
-    private readonly OperationQueue _scheduled = new();
+    private OperationQueue _scheduled = new();
+    private OperationQueue _running = new();
+    private Verdict _nestedRefusal;
     private bool _stepping;
 
     public World(EventQueue events, int ticksPerSecond = 60)
@@ -17,7 +19,7 @@ public sealed class World
         Time = new WorldClock(ticksPerSecond);
         _pool = new SubjectPool(_transaction);
         _components = new ComponentRegistry(_transaction);
-        Subjects = new Subjects(_pool, _components, events);
+        Subjects = new Subjects(_pool, _components, events, _transaction);
         Context = new WorldContext(this);
     }
 
@@ -36,8 +38,8 @@ public sealed class World
     public void Schedule<TOperation>(in TOperation operation)
         where TOperation : struct, IOperation
     {
-        _scheduled.Add(in operation);
         if (!_stepping) ScheduleListener?.Scheduled(Time.Tick + 1, in operation);
+        _scheduled.Add(in operation);
     }
 
     public Verdict Execute<TOperation>(ref TOperation operation)
@@ -46,11 +48,16 @@ public sealed class World
         var verdict = Check(ref operation);
         if (!verdict.IsAccepted)
         {
+            if (_transaction.Active) _nestedRefusal = verdict;
             return verdict;
         }
 
         var outermost = !_transaction.Active;
-        if (outermost) _transaction.Begin();
+        if (outermost)
+        {
+            _transaction.Begin();
+            _nestedRefusal = Verdict.Accept;
+        }
 
         bool executed;
         try
@@ -80,7 +87,7 @@ public sealed class World
         }
 
         Rollback();
-        return Verdict.ExecutionFailed;
+        return _nestedRefusal.IsAccepted ? Verdict.ExecutionFailed : _nestedRefusal;
     }
 
     public void Step()
@@ -94,8 +101,10 @@ public sealed class World
         try
         {
             Time.Advance();
-            _scheduled.Run(this);
+            (_running, _scheduled) = (_scheduled, _running);
+            _running.Run(this);
             Systems.Update(Context);
+            if (Events.StagedCount > 0) Events.Commit();
         }
         finally
         {

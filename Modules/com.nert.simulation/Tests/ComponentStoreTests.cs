@@ -62,6 +62,23 @@ public sealed class ComponentStoreTests
     }
 
     [Test]
+    public void Add_StaleSubject_ThrowsAndKeepsLiveComponent()
+    {
+        var world = new World(new EventQueue());
+        var store = world.Components<int>();
+        var stale = world.Subjects.Create();
+        world.Subjects.Destroy(stale);
+        var fresh = world.Subjects.Create();
+        store.Add(fresh, 1);
+
+        Assert.Throws<InvalidOperationException>(() => store.Add(stale, 2));
+        var value = store.Read(fresh);
+
+        Assert.AreEqual(1, value);
+        Assert.AreEqual(1, store.Count);
+    }
+
+    [Test]
     public void Add_Twice_Throws()
     {
         var world = new World(new EventQueue());

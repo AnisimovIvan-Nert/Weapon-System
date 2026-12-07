@@ -26,12 +26,16 @@ public sealed partial class ComponentStore<TComponent> : IComponentStore
 
     public void Add(SubjectId subject, in TComponent component)
     {
-        if (Find(subject) >= 0)
+        EnsureSparse(subject.Index);
+        var occupied = _sparse[subject.Index] - 1;
+        if (occupied >= 0)
         {
-            throw new InvalidOperationException($"Subject {subject} already has {typeof(TComponent).Name}");
+            var owner = _subjects[occupied];
+            throw owner == subject
+                ? new InvalidOperationException($"Subject {subject} already has {typeof(TComponent).Name}")
+                : new InvalidOperationException($"Subject {subject} is stale: {owner} has its {typeof(TComponent).Name}");
         }
 
-        EnsureSparse(subject.Index);
         if (_count == _items.Length)
         {
             var capacity = _items.Length * 2;

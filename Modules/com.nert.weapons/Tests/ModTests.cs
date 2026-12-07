@@ -1,3 +1,4 @@
+using Nert.Foundation;
 using NUnit.Framework;
 
 namespace Nert.Weapons.Tests;
@@ -148,6 +149,23 @@ public sealed class ModTests
         var reloading = fixture.Reader.IsReloading(pistol);
 
         Assert.IsFalse(reloading);
+    }
+
+    [Test]
+    public void AttachedMods_CoversEveryModSlot()
+    {
+        var mods = new AttachedMods();
+        for (var slot = 0; slot < ModSlots.Count; slot++)
+        {
+            var mod = new SubjectId(slot + 1, 1);
+            mods = mods.With((ModSlot)slot, mod);
+        }
+
+        for (var slot = 0; slot < ModSlots.Count; slot++)
+        {
+            var expected = new SubjectId(slot + 1, 1);
+            Assert.AreEqual(expected, mods[(ModSlot)slot]);
+        }
     }
 
     [Test]

@@ -26,6 +26,21 @@ public sealed class WorldTests
     }
 
     [Test]
+    public void CreateAndDestroy_OutsideOperation_CommitEvents()
+    {
+        var queue = new EventQueue();
+        var world = new World(queue);
+
+        var subject = world.Subjects.Create();
+        world.Subjects.Destroy(subject);
+        var sink = new CountingSink();
+        queue.Dispatch(sink);
+
+        Assert.AreEqual(0, queue.StagedCount);
+        Assert.AreEqual(2, sink.Count);
+    }
+
+    [Test]
     public void Destroy_ReusesIndexWithNewGeneration()
     {
         var world = new World(new EventQueue());

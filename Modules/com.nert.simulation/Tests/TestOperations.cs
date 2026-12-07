@@ -102,6 +102,17 @@ internal readonly struct DoubleDamageOperation(SubjectId target, int amount, Out
     }
 }
 
+internal readonly struct DeferDamageOperation(SubjectId target, int amount) : IOperation
+{
+    public Verdict Validate(WorldContext world) => Verdict.Accept;
+
+    public bool Execute(WorldContext world)
+    {
+        world.Schedule(new DamageOperation(target, amount));
+        return true;
+    }
+}
+
 internal readonly struct FreezeOperation(SubjectId target) : IOperation
 {
     public Verdict Validate(WorldContext world) => Verdict.Accept;
@@ -179,6 +190,16 @@ internal sealed class EchoSystem : ISystem
     public void Update(WorldContext world)
     {
         if (world.Time.Tick % 2 == 0) world.Schedule(new DamageOperation(Target, 1));
+    }
+}
+
+internal sealed class AnnouncingSystem : ISystem
+{
+    public SubjectId Target { get; set; }
+
+    public void Update(WorldContext world)
+    {
+        world.Events.Enqueue(new HealthChangedEvent(Target, 0));
     }
 }
 

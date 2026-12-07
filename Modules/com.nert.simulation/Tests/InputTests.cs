@@ -72,6 +72,10 @@ public sealed class InputTests
         world.ScheduleListener = new InputRecorder(new InputCodecs());
 
         Assert.Throws<InvalidOperationException>(() => world.Schedule(new DamageOperation(subject, 1)));
+        world.Step();
+        var health = world.Components<Health>().Read(subject);
+
+        Assert.AreEqual(10, health.Value);
     }
 
     [Test]
@@ -88,6 +92,22 @@ public sealed class InputTests
     public void FromBytes_RejectsForeignData()
     {
         var bytes = new byte[] { 1, 2, 3, 4, 5 };
+
+        Assert.Throws<InvalidOperationException>(() => InputLog.FromBytes(bytes));
+    }
+
+    [Test]
+    public void FromBytes_NumberOutOfIntRange_ThrowsInvalidOperation()
+    {
+        var header = new InputRecorder(CreateCodecs()).ToLog().ToBytes();
+        var entry = new InputWriter(16);
+        entry.WriteLong(1);
+        entry.WriteLong(1L << 40);
+        entry.WriteInt(0);
+        var tail = entry.ToArray();
+        var bytes = new byte[header.Length + tail.Length];
+        header.CopyTo(bytes, 0);
+        tail.CopyTo(bytes, header.Length);
 
         Assert.Throws<InvalidOperationException>(() => InputLog.FromBytes(bytes));
     }

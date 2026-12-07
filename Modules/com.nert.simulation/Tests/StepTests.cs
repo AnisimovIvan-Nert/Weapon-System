@@ -27,6 +27,39 @@ public sealed class StepTests
     }
 
     [Test]
+    public void Schedule_FromScheduledOperation_RunsOnFollowingStep()
+    {
+        var world = new World(new EventQueue());
+        var subject = OperationTests.Spawn(world, 10);
+
+        world.Schedule(new DeferDamageOperation(subject, 3));
+        world.Step();
+        var afterFirst = world.Components<Health>().Read(subject).Value;
+        world.Step();
+        var afterSecond = world.Components<Health>().Read(subject).Value;
+
+        Assert.AreEqual(10, afterFirst);
+        Assert.AreEqual(7, afterSecond);
+    }
+
+    [Test]
+    public void Step_CommitsEventsSystemsEnqueueOutsideOperations()
+    {
+        var queue = new EventQueue();
+        var world = new World(queue);
+        var subject = OperationTests.Spawn(world, 10);
+        world.Systems.Add(new AnnouncingSystem { Target = subject });
+        queue.Dispatch(new CountingSink());
+
+        world.Step();
+        var sink = new CountingSink();
+        queue.Dispatch(sink);
+
+        Assert.AreEqual(0, queue.StagedCount);
+        Assert.AreEqual(1, sink.Count);
+    }
+
+    [Test]
     public void Step_RunsSystemsAfterScheduledOperations()
     {
         var world = new World(new EventQueue());

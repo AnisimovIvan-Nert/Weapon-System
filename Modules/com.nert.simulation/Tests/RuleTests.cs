@@ -90,7 +90,7 @@ public sealed class RuleTests
         var verdict = world.Execute(ref chain);
         var health = world.Components<Health>().Read(first);
 
-        Assert.AreEqual(Verdict.ExecutionFailed, verdict);
+        Assert.AreEqual(Verdict.Reject(second, TestReasons.Frozen), verdict);
         Assert.AreEqual(10, health.Value);
         Assert.AreEqual(revision, queue.Revision);
     }
