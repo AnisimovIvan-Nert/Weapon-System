@@ -12,10 +12,19 @@ public readonly struct DespawnFirearmOperation(SubjectId weapon) : IOperation, I
 
     public bool Execute(WorldContext world)
     {
+        var mods = world.Components<AttachedMods>().Read(weapon);
         var attached = world.Components<AttachedTo>();
-        for (var i = attached.Count - 1; i >= 0; i--)
+        for (var slot = 0; slot < ModSlots.Count; slot++)
         {
-            if (attached.ValueAt(i).Weapon == weapon) attached.Remove(attached.SubjectAt(i));
+            var mod = mods[(ModSlot)slot];
+            if (mod != default) attached.Remove(mod);
+        }
+
+        var inserted = world.Components<InsertedMagazine>();
+        if (inserted.Has(weapon))
+        {
+            var magazine = inserted.Read(weapon).Magazine;
+            world.Components<InsertedIn>().Remove(magazine);
         }
 
         world.Subjects.Destroy(weapon);

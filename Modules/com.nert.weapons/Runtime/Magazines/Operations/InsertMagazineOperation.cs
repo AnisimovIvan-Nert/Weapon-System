@@ -27,6 +27,8 @@ public readonly struct InsertMagazineOperation(SubjectId weapon, SubjectId magaz
     {
         var inserted = new InsertedMagazine(magazine);
         world.Components<InsertedMagazine>().Add(weapon, in inserted);
+        var link = new InsertedIn(weapon);
+        world.Components<InsertedIn>().Add(magazine, in link);
         var rounds = world.Components<Magazine>().Read(magazine).Rounds;
         world.Events.Enqueue(new MagazineInsertedEvent(weapon, magazine, rounds));
         return true;

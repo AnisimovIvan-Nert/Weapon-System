@@ -11,20 +11,20 @@ internal static class WeaponStatsRules
     public static void Update(WorldContext world, SubjectId weapon)
     {
         var firearm = world.Components<Firearm>().Read(weapon);
-        var attached = world.Components<AttachedTo>();
+        var mods = world.Components<AttachedMods>().Read(weapon);
         var speeds = world.Components<ReloadSpeed>();
         var suppressors = world.Components<Suppressor>();
         var percent = 0;
         var suppressed = false;
 
-        for (var i = 0; i < attached.Count; i++)
+        for (var slot = 0; slot < ModSlots.Count; slot++)
         {
-            if (attached.ValueAt(i).Weapon != weapon)
+            var mod = mods[(ModSlot)slot];
+            if (mod == default)
             {
                 continue;
             }
 
-            var mod = attached.SubjectAt(i);
             if (speeds.Has(mod)) percent += speeds.Read(mod).Percent;
             if (suppressors.Has(mod)) suppressed = true;
         }

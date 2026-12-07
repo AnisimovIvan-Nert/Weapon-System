@@ -17,6 +17,8 @@ public struct SpawnFirearmOperation(int reloadTicks, SubjectId inventory) : IOpe
         world.Components<Firearm>().Add(Weapon, in firearm);
         var source = new AmmoSource(inventory);
         world.Components<AmmoSource>().Add(Weapon, in source);
+        var mods = new AttachedMods();
+        world.Components<AttachedMods>().Add(Weapon, in mods);
         WeaponStatsRules.Update(world, Weapon);
         return true;
     }

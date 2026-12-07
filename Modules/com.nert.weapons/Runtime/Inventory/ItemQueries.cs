@@ -18,21 +18,10 @@ internal static class ItemQueries
     public static bool IsFree(WorldContext world, SubjectId item)
     {
         var kind = KindOf(world, item);
-        if (kind == ItemKind.None || world.Components<StoredIn>().Has(item) || world.Components<AttachedTo>().Has(item))
-        {
-            return false;
-        }
-
-        var inserted = world.Components<InsertedMagazine>();
-        for (var i = 0; i < inserted.Count; i++)
-        {
-            if (inserted.ValueAt(i).Magazine == item)
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return kind != ItemKind.None
+            && !world.Components<StoredIn>().Has(item)
+            && !world.Components<AttachedTo>().Has(item)
+            && !world.Components<InsertedIn>().Has(item);
     }
 
     public static int FindFreeSlot(WorldContext world, SubjectId inventory)
@@ -73,17 +62,8 @@ internal static class ItemQueries
 
     public static SubjectId FindAttached(WorldContext world, SubjectId weapon, ModSlot slot)
     {
-        var attached = world.Components<AttachedTo>();
-        for (var i = 0; i < attached.Count; i++)
-        {
-            var mount = attached.ValueAt(i);
-            if (mount.Weapon == weapon && mount.Slot == slot)
-            {
-                return attached.SubjectAt(i);
-            }
-        }
-
-        return default;
+        var attached = world.Components<AttachedMods>();
+        return attached.Has(weapon) ? attached.Read(weapon)[slot] : default;
     }
 
     public static bool TryFindReplacement(WorldContext world, SubjectId weapon, out SubjectId magazine)

@@ -162,9 +162,11 @@ public sealed class ModTests
         fixture.Commands.Despawn(pistol);
         fixture.Step();
         var attached = fixture.World.Components<AttachedTo>();
+        var attachedMods = fixture.World.Components<AttachedMods>();
         var stored = fixture.Spawner.Store(fixture.Inventory, funnel);
 
         Assert.AreEqual(0, attached.Count);
+        Assert.AreEqual(0, attachedMods.Count);
         Assert.IsTrue(stored.IsAccepted);
     }
 }

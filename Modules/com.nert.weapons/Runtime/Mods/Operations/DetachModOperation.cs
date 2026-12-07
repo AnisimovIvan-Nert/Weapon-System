@@ -35,6 +35,9 @@ public readonly struct DetachModOperation(SubjectId weapon, ModSlot slot) : IOpe
         var inventorySlot = ItemQueries.FindFreeSlot(world, inventory);
 
         world.Components<AttachedTo>().Remove(mod);
+        var attached = world.Components<AttachedMods>();
+        var mods = attached.Read(weapon).With(slot, default);
+        attached.Write(weapon) = mods;
         world.Events.Enqueue(new ModDetachedEvent(weapon, mod, slot, content));
         WeaponStatsRules.Update(world, weapon);
         var store = new StoreItemOperation(inventory, mod, inventorySlot);

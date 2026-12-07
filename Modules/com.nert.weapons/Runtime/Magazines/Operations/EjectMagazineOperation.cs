@@ -34,6 +34,7 @@ public readonly struct EjectMagazineOperation(SubjectId weapon) : IOperation, IW
         var rounds = world.Components<Magazine>().Read(magazine).Rounds;
 
         inserted.Remove(weapon);
+        world.Components<InsertedIn>().Remove(magazine);
         world.Events.Enqueue(new MagazineEjectedEvent(weapon, magazine, rounds));
         var store = new StoreItemOperation(inventory, magazine, slot);
         var stored = world.Execute(ref store);

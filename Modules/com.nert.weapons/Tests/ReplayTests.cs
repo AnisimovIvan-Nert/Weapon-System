@@ -46,6 +46,26 @@ public sealed class ReplayTests
         Assert.AreNotEqual(first.State, second.State);
     }
 
+    [Test]
+    public void Session_KeepsReverseLinksConsistent()
+    {
+        var setup = Setup();
+        var sink = new SessionSink();
+        var random = 4242u;
+
+        for (var tick = 0; tick < SessionTicks; tick++)
+        {
+            random = random * 1664525 + 1013904223;
+            Act(setup, random >> 24);
+            setup.Fixture.Step();
+            LinkAssert.Consistent(setup.Fixture.World);
+            setup.Fixture.Events.Dispatch(sink);
+        }
+
+        Assert.Greater(sink.Reloads, 2);
+        Assert.Greater(sink.Swaps, 2);
+    }
+
     private static Session Record(uint seed)
     {
         var setup = Setup();

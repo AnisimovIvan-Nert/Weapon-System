@@ -63,6 +63,9 @@ public readonly struct AttachModOperation(SubjectId weapon, SubjectId mod) : IOp
 
         var mount = new AttachedTo(weapon, state.Slot);
         world.Components<AttachedTo>().Add(mod, in mount);
+        var attached = world.Components<AttachedMods>();
+        var mods = attached.Read(weapon).With(state.Slot, mod);
+        attached.Write(weapon) = mods;
         world.Events.Enqueue(new ModAttachedEvent(weapon, mod, state.Slot, state.Content));
         WeaponStatsRules.Update(world, weapon);
         return true;
